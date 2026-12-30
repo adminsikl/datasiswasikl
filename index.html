@@ -197,9 +197,46 @@
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000;
       return FALLBACK_COLORS[Math.abs(h) % FALLBACK_COLORS.length];
     }
+    const INDO_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const INDO_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     function fmtDate(d) {
       const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
       return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (d || '-');
+    }
+    function fmtDateIndo(d, shortMonth) {
+      const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return d || '-';
+      const idx = parseInt(m[2], 10) - 1;
+      const mon = (shortMonth ? INDO_MONTHS_SHORT : INDO_MONTHS)[idx];
+      return mon ? (parseInt(m[3], 10) + ' ' + mon + ' ' + m[1]) : (d || '-');
+    }
+    function hasValLink(v) {
+      return Boolean(safeUrl(v));
+    }
+    function loadImgData(src) {
+      if (!src) return Promise.resolve(null);
+      if (src.startsWith('data:image/')) return Promise.resolve(src);
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (val) => { if (!done) { done = true; resolve(val); } };
+        const timer = setTimeout(() => finish(null), 2500);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth || 300;
+            c.height = img.naturalHeight || 400;
+            const ctx = c.getContext('2d');
+            if (!ctx) return finish(null);
+            ctx.drawImage(img, 0, 0);
+            finish(c.toDataURL('image/jpeg', 0.9));
+          } catch (e) { finish(null); }
+        };
+        img.onerror = () => { clearTimeout(timer); finish(null); };
+        img.src = src;
+      });
     }
     function toast(msg, type) {
       const el = document.createElement('div');
@@ -329,41 +366,29 @@
     function renderCard(s, idx) {
       const photo = driveThumb(s.Foto);
       const isAktif = String(s.Status).toLowerCase() === 'aktif';
-      const stCls = isAktif ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
       const akta = safeUrl(s.Akta_Lahir), kk = safeUrl(s.Kartu_Keluarga), bio = safeUrl(s.Biodata);
       const bgHex = pickBg(s.Nama_Lengkap);
 
       return '<article class="bg-white border-[1.5px] border-slate-300 rounded-xl overflow-hidden shadow-sm hover:border-[#0B2241]/55 hover:shadow-md transition flex flex-col">' +
-        '<button type="button" onclick="openPhotoModal(' + idx + ')" class="relative w-full h-[196px] bg-slate-100 border-b border-slate-200 overflow-hidden flex items-center justify-center">' +
+        '<button type="button" onclick="openPhotoModal(' + idx + ')" class="relative w-full aspect-square bg-slate-100 border-b border-slate-200 overflow-hidden flex items-center justify-center">' +
           (photo ? '<img src="' + esc(photo) + '" referrerpolicy="no-referrer" class="w-full h-full object-contain object-center p-1.5" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
           '<div class="w-full h-full items-center justify-center text-white font-bold text-5xl tracking-wider" style="background:' + bgHex + ';display:' + (photo ? 'none' : 'flex') + '">' + esc(initials(s.Nama_Lengkap)) + '</div>' +
-          '<span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/95 shadow-sm border ' + (isAktif ? 'text-emerald-700 border-emerald-200' : 'text-amber-700 border-amber-200') + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
+          (s.Kelas ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0B2241]/90 text-white text-[10.5px] font-bold shadow-sm whitespace-nowrap">' + esc(s.Kelas) + '</span>' : '') +
+          '<span class="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/95 shadow-sm border whitespace-nowrap ' + (isAktif ? 'text-emerald-700 border-emerald-200' : 'text-amber-700 border-amber-200') + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
         '</button>' +
-        '<div class="p-3.5 flex flex-col flex-1 gap-2">' +
-          '<div class="min-w-0">' +
-            '<h3 class="text-[14px] font-bold text-slate-900 truncate" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
-            '<p class="text-[11px] text-slate-600 truncate mt-0.5 tabular-nums">Kelas: <strong class="text-slate-800">' + esc(s.Kelas || '-') + '</strong> | NIS: <span class="font-mono">' + esc(s.NIS || '-') + '</span></p>' +
+        '<div class="p-3 flex flex-col flex-1 gap-1.5">' +
+          '<h3 class="text-[13.5px] font-bold text-slate-900 truncate leading-snug" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
+          '<p class="text-[11px] text-slate-600 truncate">' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</p>' +
+          '<p class="text-[11px] font-mono text-slate-700 truncate tabular-nums">' + esc(s.NIS || '-') + '<span class="mx-1.5 text-slate-300 font-sans">|</span>' + esc(s.NISN || '-') + '</p>' +
+          '<p class="text-[10.5px] font-mono text-slate-500 truncate tabular-nums">' + esc(s.NIK || '-') + '</p>' +
+          '<div class="flex items-center gap-1.5 pt-2 mt-auto border-t border-slate-200/80">' +
+            (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-semibold whitespace-nowrap">Akta</a>' : '<span class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 text-[10.5px] whitespace-nowrap">Akta</span>') +
+            (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-semibold whitespace-nowrap">KK</a>' : '<span class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 text-[10.5px] whitespace-nowrap">KK</span>') +
+            (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-[#0F766E] hover:bg-teal-800 text-white text-[10.5px] font-semibold whitespace-nowrap">Buka</a>' : '<span class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 text-[10.5px] whitespace-nowrap">Biodata</span>') +
           '</div>' +
-          '<div class="space-y-1 text-[11px] text-slate-600">' +
-            '<p class="truncate">' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</p>' +
-            '<p class="truncate font-mono text-[10.5px]"><span class="font-sans text-slate-500">NISN:</span> ' + esc(s.NISN || '-') + '</p>' +
-          '</div>' +
-          '<div class="flex items-center gap-1.5 min-w-0">' +
-            '<span class="px-2 py-0.5 rounded text-[10.5px] font-bold border shrink-0 ' + stCls + '">' + esc(s.Status || '-') + '</span>' +
-            '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10.5px] font-medium text-slate-700 truncate">' + esc(s.Kategori || '-') + '</span>' +
-          '</div>' +
-          '<div class="flex items-center justify-between gap-2 text-[11px] text-slate-700">' +
-            '<span class="truncate">' + esc(s.JK || '-') + '</span>' +
-            '<span class="truncate text-slate-600">' + esc(s.Sekolah_Sebelumnya || '-') + '</span>' +
-          '</div>' +
-          '<div class="flex items-center justify-between gap-1.5 pt-2 mt-auto border-t border-slate-200 text-[11px]">' +
-            (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-[#0B2241]">Akta</a>' : '<span class="text-slate-300">Akta</span>') +
-            (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-[#0B2241]">KK</a>' : '<span class="text-slate-300">KK</span>') +
-            (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-teal-50 border border-teal-300 font-bold text-teal-800">Buka</a>' : '<span class="text-slate-300">Biodata</span>') +
-          '</div>' +
-          '<div class="flex items-center gap-2 pt-1">' +
-            '<button onclick="openDetailModal(' + idx + ')" class="flex-[1.35] py-2 rounded-lg bg-[#0B2241] text-white text-xs font-semibold">View</button>' +
-            '<button onclick="openFormModal(' + idx + ')" class="flex-1 py-2 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold">Edit</button>' +
+          '<div class="flex items-center justify-end gap-1.5 pt-1">' +
+            '<button onclick="openDetailModal(' + idx + ')" class="inline-flex items-center justify-center py-1 px-2.5 rounded-md bg-[#0B2241] hover:bg-[#153560] text-white text-[11px] font-semibold whitespace-nowrap">View</button>' +
+            '<button onclick="openFormModal(' + idx + ')" class="inline-flex items-center justify-center py-1 px-2.5 rounded-md bg-amber-400 hover:bg-amber-500 text-slate-900 text-[11px] font-bold whitespace-nowrap">Edit</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -519,20 +544,167 @@
       XLSX.writeFile(wb, 'profil_' + (s.NIS || 'siswa') + '.xlsx');
     }
 
-    function previewStudentPdf(idx) {
+    async function previewStudentPdf(idx) {
       const s = state.filtered[idx]; if (!s) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      doc.setFillColor(11, 34, 65); doc.rect(0, 0, 210, 4.5, 'F');
-      doc.setFillColor(201, 162, 39); doc.rect(0, 4.5, 210, 1.4, 'F');
-      doc.setFont('helvetica', 'bold'); doc.setTextColor(11, 34, 65); doc.setFontSize(11);
-      doc.text('KEDUTAAN BESAR REPUBLIK INDONESIA KUALA LUMPUR', 105, 16, { align: 'center' });
-      doc.setFontSize(14); doc.text('SEKOLAH INDONESIA KUALA LUMPUR', 105, 22.5, { align: 'center' });
-      doc.setLineWidth(0.6); doc.line(14, 27, 196, 27);
-      doc.setFontSize(12); doc.text('BIODATA PESERTA DIDIK (FORM RESMI F-01)', 105, 35, { align: 'center' });
-      const rows = COLUMNS.map((c, i) => [i + 1, c.replace(/_/g, ' '), s[c] || '-']);
-      doc.autoTable({ startY: 41, head: [['No', 'Uraian', 'Keterangan']], body: rows, theme: 'grid', headStyles: { fillColor: [11, 34, 65] }, alternateRowStyles: { fillColor: [248, 250, 252] }, styles: { fontSize: 8.5 } });
-      openPdfPreviewModal('Pratinjau Biodata — ' + s.Nama_Lengkap, 'biodata_' + (s.NIS || 'siswa') + '.pdf', doc);
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const marginX = 14;
+      const todayIndo = fmtDateIndo(new Date().toISOString().slice(0, 10));
+
+      doc.setFillColor(11, 34, 65); doc.rect(0, 0, pageW, 4.5, 'F');
+      doc.setFillColor(201, 162, 39); doc.rect(0, 4.5, pageW, 1.4, 'F');
+
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(11, 34, 65); doc.setFontSize(10.5);
+      doc.text('KEDUTAAN BESAR REPUBLIK INDONESIA KUALA LUMPUR', pageW / 2, 16, { align: 'center' });
+      doc.setFontSize(14.5);
+      doc.text('SEKOLAH INDONESIA KUALA LUMPUR', pageW / 2, 22.5, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); doc.setTextColor(71, 85, 105);
+      doc.text('No. 1 Lorong Tun Ismail, 50480 Kuala Lumpur, Malaysia  |  Telp: +603-2692 7682', pageW / 2, 28, { align: 'center' });
+      doc.text('Website: sekolahindonesia.edu.my  |  Form Resmi Kesiswaan F-01', pageW / 2, 32, { align: 'center' });
+
+      doc.setDrawColor(11, 34, 65); doc.setLineWidth(0.8); doc.line(marginX, 36.5, pageW - marginX, 36.5);
+      doc.setDrawColor(201, 162, 39); doc.setLineWidth(0.4); doc.line(marginX, 38, pageW - marginX, 38);
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(11, 34, 65);
+      doc.text('BIODATA PESERTA DIDIK', pageW / 2, 46, { align: 'center' });
+      doc.setFontSize(8.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 116, 139);
+      doc.text('DOKUMEN RESMI INDUK SISWA — FORM F-01', pageW / 2, 50.5, { align: 'center' });
+
+      const cardY = 55, cardH = 38, photoW = 28, photoH = 36;
+      const photoX = pageW - marginX - photoW - 2, photoY = cardY + 1;
+      doc.setFillColor(241, 245, 249); doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.35);
+      doc.roundedRect(marginX, cardY, pageW - marginX * 2 - (photoW + 6), cardH, 2.5, 2.5, 'FD');
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(11, 34, 65);
+      const nameLines = doc.splitTextToSize(s.Nama_Lengkap || '-', 126);
+      doc.text(nameLines[0], marginX + 5, cardY + 9.5);
+
+      const isAktif = String(s.Status || '').toLowerCase() === 'aktif';
+      doc.setFillColor(isAktif ? 220 : 254, isAktif ? 252 : 243, isAktif ? 231 : 199);
+      doc.setDrawColor(isAktif ? 22 : 217, isAktif ? 163 : 119, isAktif ? 74 : 6);
+      doc.setLineWidth(0.25);
+      doc.roundedRect(marginX + 5, cardY + 13, 26, 5.5, 1.5, 1.5, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.2);
+      doc.setTextColor(isAktif ? 21 : 180, isAktif ? 128 : 83, isAktif ? 61 : 9);
+      doc.text('STATUS: ' + String(s.Status || '-').toUpperCase(), marginX + 18, cardY + 16.7, { align: 'center' });
+
+      doc.setFillColor(255, 255, 255); doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(marginX + 33, cardY + 13, 46, 5.5, 1.5, 1.5, 'FD');
+      doc.setTextColor(51, 65, 85); doc.setFont('helvetica', 'normal');
+      doc.text(s.Kategori || '-', marginX + 56, cardY + 16.7, { align: 'center' });
+
+      doc.setFontSize(7.2); doc.setTextColor(100, 116, 139);
+      doc.text('KELAS / ROMBEL', marginX + 5, cardY + 25.5);
+      doc.text('NIS', marginX + 46, cardY + 25.5);
+      doc.text('NISN', marginX + 78, cardY + 25.5);
+      doc.text('TGL DITERIMA', marginX + 114, cardY + 25.5);
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+      doc.text(s.Kelas || '-', marginX + 5, cardY + 30.8);
+      doc.text(s.NIS || '-', marginX + 46, cardY + 30.8);
+      doc.text(s.NISN || '-', marginX + 78, cardY + 30.8);
+      doc.text(fmtDateIndo(s.Tgl_Diterima, true), marginX + 114, cardY + 30.8);
+
+      const photoData = s.Foto ? await loadImgData(driveThumb(s.Foto)) : null;
+      doc.setFillColor(255, 255, 255); doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.4);
+      doc.rect(photoX - 1, photoY - 1, photoW + 2, photoH + 2, 'FD');
+      if (photoData) {
+        doc.addImage(photoData, 'JPEG', photoX, photoY, photoW, photoH);
+      } else {
+        doc.setFillColor(248, 250, 252); doc.rect(photoX, photoY, photoW, photoH, 'F');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139);
+        doc.text('Pas Foto', photoX + photoW / 2, photoY + photoH / 2 - 1, { align: 'center' });
+        doc.text('3 x 4', photoX + photoW / 2, photoY + photoH / 2 + 3.5, { align: 'center' });
+      }
+
+      const secRow = (title) => [{
+        content: title,
+        colSpan: 3,
+        styles: {
+          fillColor: [11, 34, 65],
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 8.5,
+          cellPadding: { top: 2.6, bottom: 2.6, left: 3.5, right: 3.5 }
+        }
+      }];
+
+      const rows = [
+        secRow('I. INFORMASI REGISTRASI & IDENTITAS PESERTA DIDIK'),
+        ['1', 'Nama Lengkap', s.Nama_Lengkap || '-'],
+        ['2', 'NIS / NISN', (s.NIS || '-') + '   /   ' + (s.NISN || '-')],
+        ['3', 'Nomor Induk Kependudukan (NIK)', s.NIK || '-'],
+        ['4', 'Kelas / Rombongan Belajar', s.Kelas || '-'],
+        ['5', 'Tempat & Tanggal Lahir', (s.Tmp_Lahir || '-') + ', ' + fmtDateIndo(s.Tgl_Lahir)],
+        ['6', 'Jenis Kelamin', s.JK || '-'],
+        ['7', 'Tanggal Diterima di SIKL', fmtDateIndo(s.Tgl_Diterima)],
+        ['8', 'Status / Kategori Siswa', (s.Status || '-') + '  ·  ' + (s.Kategori || '-')],
+        ['9', 'Sekolah Sebelumnya', s.Sekolah_Sebelumnya || '-'],
+        secRow('II. DATA ORANG TUA / WALI'),
+        ['10', 'Nama Ayah', s.Nama_Ayah || '-'],
+        ['11', 'Nama Ibu', s.Nama_Ibu || '-'],
+        ['12', 'Nama Wali', s.Nama_Wali || '-'],
+        ['13', 'Hubungan dengan Wali', s.Hubungan_Wali || '-'],
+        secRow('III. STATUS KELENGKAPAN BERKAS & DOKUMEN PENDUKUNG'),
+        ['14', 'Akta Lahir', hasValLink(s.Akta_Lahir) ? 'Terlampir / Tersedia di Google Drive' : 'Belum diunggah'],
+        ['15', 'Kartu Keluarga (KK)', hasValLink(s.Kartu_Keluarga) ? 'Terlampir / Tersedia di Google Drive' : 'Belum diunggah'],
+        ['16', 'Pas Foto Resmi', s.Foto ? 'Terlampir / Tersedia' : 'Belum diunggah'],
+        ['17', 'Biodata (Tautan)', hasValLink(s.Biodata) ? 'Lengkap (Tautan tersedia)' : 'Belum tersedia']
+      ];
+
+      doc.autoTable({
+        startY: cardY + cardH + 6,
+        margin: { left: marginX, right: marginX },
+        tableWidth: 182,
+        body: rows,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: 8.8,
+          cellPadding: { top: 2.8, bottom: 2.8, left: 3, right: 3 },
+          textColor: [15, 23, 42],
+          lineColor: [203, 213, 225],
+          lineWidth: 0.25,
+          overflow: 'linebreak',
+          valign: 'middle'
+        },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { cellWidth: 10, halign: 'center', fontStyle: 'bold', textColor: [71, 85, 105] },
+          1: { cellWidth: 62, fontStyle: 'bold', textColor: [30, 41, 59] },
+          2: { cellWidth: 110 }
+        }
+      });
+
+      const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY : 225;
+      const sigY = Math.min(finalY + 12, pageH - 54);
+      const sigX = pageW - marginX - 66;
+
+      doc.setFillColor(248, 250, 252); doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(marginX, sigY + 2, 92, 26, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); doc.setTextColor(11, 34, 65);
+      doc.text('Catatan Administrasi:', marginX + 4, sigY + 8.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(71, 85, 105);
+      doc.text('1. Data ini bersumber dari Database Siswa SIKL.', marginX + 4, sigY + 14);
+      doc.text('2. Mohon lapor ke Tata Usaha jika terdapat', marginX + 4, sigY + 19);
+      doc.text('   perubahan identitas atau berkas pendukung.', marginX + 4, sigY + 23);
+
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+      doc.text('Kuala Lumpur, ' + todayIndo, sigX, sigY + 2);
+      doc.text('Kepala Sekolah Indonesia Kuala Lumpur,', sigX, sigY + 7.5);
+      doc.setDrawColor(100, 116, 139); doc.setLineWidth(0.35);
+      doc.line(sigX, sigY + 30, sigX + 62, sigY + 30);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2);
+      doc.text('NIP. ___________________________', sigX, sigY + 35);
+
+      doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.25);
+      doc.line(marginX, pageH - 13, pageW - marginX, pageH - 13);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(148, 163, 184);
+      doc.text('Dicetak pada ' + todayIndo + '  ·  Sekolah Indonesia Kuala Lumpur  ·  Form F-01', pageW / 2, pageH - 8, { align: 'center' });
+
+      openPdfPreviewModal('Pratinjau Biodata — ' + (s.Nama_Lengkap || 'Siswa'), 'biodata_' + (s.NIS || 'siswa') + '.pdf', doc);
     }
 
     function openClassExportModal() {
@@ -565,16 +737,119 @@
       const { label, rows } = getExpRows();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      doc.setFillColor(11, 34, 65); doc.rect(0, 0, 297, 4, 'F');
-      doc.setFillColor(201, 162, 39); doc.rect(0, 4, 297, 1.2, 'F');
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const marginX = 12;
+      const todayIndo = fmtDateIndo(new Date().toISOString().slice(0, 10));
+
+      const l = rows.filter(x => String(x.JK || '').toLowerCase().startsWith('l')).length;
+      const p = rows.filter(x => String(x.JK || '').toLowerCase().startsWith('p')).length;
+      const aktif = rows.filter(x => String(x.Status || '').toLowerCase() === 'aktif').length;
+      const mutasi = rows.filter(x => String(x.Status || '').toLowerCase() === 'mutasi').length;
+
+      doc.setFillColor(11, 34, 65); doc.rect(0, 0, pageW, 4, 'F');
+      doc.setFillColor(201, 162, 39); doc.rect(0, 4, pageW, 1.2, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(11, 34, 65);
-      doc.text('DAFTAR SISWA & REKAPITULASI - ' + label.toUpperCase(), 148, 15, { align: 'center' });
-      const l = rows.filter(x => String(x.JK).toLowerCase().startsWith('l')).length;
-      const p = rows.filter(x => String(x.JK).toLowerCase().startsWith('p')).length;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-      doc.text('Sekolah Indonesia Kuala Lumpur | Total: ' + rows.length + ' (L: ' + l + ', P: ' + p + ')', 148, 21, { align: 'center' });
-      const body = rows.map((s, i) => [i+1, s.NIS||'-', s.NISN||'-', s.Nama_Lengkap||'-', String(s.JK||'').startsWith('L')?'L':'P', (s.Tmp_Lahir||'-') + ', ' + fmtDate(s.Tgl_Lahir), s.Kelas||'-', s.Nama_Ayah||'-', s.Nama_Ibu||'-', s.Status||'-']);
-      doc.autoTable({ startY: 26, head: [['No','NIS','NISN','Nama Lengkap','JK','Tmp & Tgl Lahir','Kelas','Nama Ayah','Nama Ibu','Status']], body, theme: 'grid', headStyles: { fillColor: [11, 34, 65] }, alternateRowStyles: { fillColor: [248, 250, 252] }, styles: { fontSize: 7.5 } });
+      doc.text('DAFTAR SISWA & REKAPITULASI — ' + label.toUpperCase(), pageW / 2, 14, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(71, 85, 105);
+      doc.text('Sekolah Indonesia Kuala Lumpur  |  KBRI Kuala Lumpur  |  Dicetak: ' + todayIndo, pageW / 2, 19.5, { align: 'center' });
+
+      const kpiY = 25;
+      const kpis = [
+        { label: 'Total Siswa', value: String(rows.length), color: [11, 34, 65] },
+        { label: 'Laki-laki (L)', value: String(l), color: [37, 99, 235] },
+        { label: 'Perempuan (P)', value: String(p), color: [219, 39, 119] },
+        { label: 'Status Aktif', value: String(aktif), color: [22, 163, 74] },
+        { label: 'Status Mutasi', value: String(mutasi), color: [217, 119, 6] }
+      ];
+      const kpiW = (pageW - marginX * 2 - 4 * 3) / 5;
+      kpis.forEach((item, i) => {
+        const x = marginX + i * (kpiW + 3);
+        doc.setFillColor(248, 250, 252); doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.25);
+        doc.roundedRect(x, kpiY, kpiW, 12.5, 1.8, 1.8, 'FD');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(100, 116, 139);
+        doc.text(item.label, x + kpiW / 2, kpiY + 4.8, { align: 'center' });
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(item.color[0], item.color[1], item.color[2]);
+        doc.text(item.value, x + kpiW / 2, kpiY + 10.2, { align: 'center' });
+      });
+
+      const body = rows.map((s, i) => [
+        i + 1,
+        s.NIS || '-',
+        s.NISN || '-',
+        s.Nama_Lengkap || '-',
+        String(s.JK || '').toLowerCase().startsWith('l') ? 'L' : String(s.JK || '').toLowerCase().startsWith('p') ? 'P' : '-',
+        (s.Tmp_Lahir || '-') + ', ' + fmtDateIndo(s.Tgl_Lahir, true),
+        s.Kelas || '-',
+        s.Nama_Ayah || '-',
+        s.Nama_Ibu || '-',
+        s.Kategori || '-',
+        s.Status || '-',
+        hasValLink(s.Biodata) ? 'Lengkap' : 'Belum'
+      ]);
+
+      doc.autoTable({
+        startY: kpiY + 16,
+        margin: { left: marginX, right: marginX, bottom: 16 },
+        tableWidth: 273,
+        head: [['No','NIS','NISN','Nama Lengkap','JK','Tmp & Tgl Lahir','Kelas','Nama Ayah','Nama Ibu','Kategori','Status','Biodata']],
+        body,
+        theme: 'grid',
+        headStyles: { fillColor: [11, 34, 65], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.4, halign: 'center', cellPadding: 2.4 },
+        styles: { font: 'helvetica', fontSize: 7.2, cellPadding: 2.1, textColor: [15, 23, 42], lineColor: [203, 213, 225], lineWidth: 0.2, overflow: 'linebreak', valign: 'middle' },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index === 10) {
+            const val = String(data.cell.raw || '').toLowerCase();
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.textColor = val === 'aktif' ? [21, 128, 61] : [180, 83, 9];
+          }
+          if (data.section === 'body' && data.column.index === 11) {
+            const val = String(data.cell.raw || '').toLowerCase();
+            data.cell.styles.textColor = val === 'lengkap' ? [15, 118, 110] : [148, 163, 184];
+            data.cell.styles.fontStyle = val === 'lengkap' ? 'bold' : 'normal';
+          }
+        },
+        columnStyles: {
+          0: { cellWidth: 8, halign: 'center' },
+          1: { cellWidth: 18, halign: 'center' },
+          2: { cellWidth: 22, halign: 'center' },
+          3: { cellWidth: 42, fontStyle: 'bold' },
+          4: { cellWidth: 8, halign: 'center' },
+          5: { cellWidth: 34 },
+          6: { cellWidth: 17, halign: 'center' },
+          7: { cellWidth: 30 },
+          8: { cellWidth: 30 },
+          9: { cellWidth: 28 },
+          10: { cellWidth: 16, halign: 'center' },
+          11: { cellWidth: 20, halign: 'center' }
+        }
+      });
+
+      const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY : 140;
+      let footerY = finalY + 9;
+      if (footerY + 34 > pageH - 12) { doc.addPage(); footerY = 20; }
+
+      doc.setFontSize(8.2); doc.setFont('helvetica', 'bold'); doc.setTextColor(11, 34, 65);
+      doc.text('Rekapitulasi:', marginX + 2, footerY + 2);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(51, 65, 85);
+      doc.text('Total: ' + rows.length + ' siswa   ·   Laki-laki: ' + l + '   ·   Perempuan: ' + p + '   ·   Aktif: ' + aktif + '   ·   Mutasi: ' + mutasi, marginX + 2, footerY + 7.5);
+
+      const sigX = pageW - marginX - 64;
+      doc.setTextColor(15, 23, 42);
+      doc.text('Kuala Lumpur, ' + todayIndo, sigX, footerY + 1);
+      doc.text('Wali Kelas,', sigX, footerY + 6.5);
+      doc.setDrawColor(100, 116, 139); doc.line(sigX, footerY + 26, sigX + 58, footerY + 26);
+      doc.setFontSize(7.8); doc.setTextColor(71, 85, 105);
+      doc.text('NIP. ________________________', sigX, footerY + 31);
+
+      const totalPages = doc.getNumberOfPages();
+      for (let pg = 1; pg <= totalPages; pg++) {
+        doc.setPage(pg);
+        doc.setFontSize(7.2); doc.setTextColor(148, 163, 184);
+        doc.text('Database Siswa SIKL — ' + label + '  |  Halaman ' + pg + ' dari ' + totalPages, pageW / 2, pageH - 6, { align: 'center' });
+      }
+
       openPdfPreviewModal('Pratinjau Daftar Siswa — ' + label, 'daftar_siswa_' + label.replace(/\s+/g, '_') + '.pdf', doc);
     }
 
