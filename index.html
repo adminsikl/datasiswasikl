@@ -191,6 +191,12 @@
       const p = String(n || 'SW').trim().split(/\s+/).filter(Boolean);
       return p.length === 1 ? p[0].slice(0,2).toUpperCase() : (p[0][0]+p[1][0]).toUpperCase();
     }
+    const FALLBACK_COLORS = ['#C82333','#0284C7','#0F766E','#6D28D9','#EA580C','#0B2241'];
+    function pickBg(seed) {
+      let h = 0; const s = String(seed || '');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000;
+      return FALLBACK_COLORS[Math.abs(h) % FALLBACK_COLORS.length];
+    }
     function fmtDate(d) {
       const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
       return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (d || '-');
@@ -313,7 +319,7 @@
         return;
       }
       if (state.view === 'card') {
-        const cols = state.sidebarVisible ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
+        const cols = state.sidebarVisible ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5';
         container.innerHTML = '<div class="grid ' + cols + ' gap-4">' + state.filtered.map((s, i) => renderCard(s, i)).join('') + '</div>';
       } else {
         container.innerHTML = renderTable(state.filtered);
@@ -324,38 +330,42 @@
     function renderCard(s, idx) {
       const photo = driveThumb(s.Foto);
       const isAktif = String(s.Status).toLowerCase() === 'aktif';
-      const stCls = isAktif ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+      const stCls = isAktif ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
       const akta = safeUrl(s.Akta_Lahir), kk = safeUrl(s.Kartu_Keluarga), bio = safeUrl(s.Biodata);
+      const bgHex = pickBg(s.Nama_Lengkap);
 
-      return '<article class="bg-white border-[1.5px] border-slate-300 rounded-xl p-3.5 shadow-sm hover:border-[#0B2241]/50 transition flex flex-col justify-between gap-2.5">' +
-        '<div class="flex items-start justify-between gap-2.5">' +
-          '<button type="button" onclick="openPhotoModal(' + idx + ')" class="w-[64px] h-[80px] rounded-lg overflow-hidden bg-slate-100 border border-slate-300 shrink-0">' +
-            (photo ? '<img src="' + esc(photo) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
-            '<div class="w-full h-full items-center justify-center bg-slate-200 text-[#0B2241] font-bold text-sm" style="display:' + (photo ? 'none' : 'flex') + '">' + esc(initials(s.Nama_Lengkap)) + '</div>' +
-          '</button>' +
-          '<div class="flex flex-col items-end gap-1.5 min-w-0 flex-1 pt-0.5">' +
-            '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' + stCls + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
-            '<span class="max-w-full truncate px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-700">' + esc(s.Kategori || '-') + '</span>' +
+      return '<article class="bg-white border-[1.5px] border-slate-300 rounded-xl overflow-hidden shadow-sm hover:border-[#0B2241]/55 hover:shadow-md transition flex flex-col">' +
+        '<button type="button" onclick="openPhotoModal(' + idx + ')" class="relative w-full h-[164px] bg-slate-100 overflow-hidden block">' +
+          (photo ? '<img src="' + esc(photo) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
+          '<div class="w-full h-full items-center justify-center text-white font-bold text-5xl tracking-wider" style="background:' + bgHex + ';display:' + (photo ? 'none' : 'flex') + '">' + esc(initials(s.Nama_Lengkap)) + '</div>' +
+          '<span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/95 shadow-sm border ' + (isAktif ? 'text-emerald-700 border-emerald-200' : 'text-amber-700 border-amber-200') + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
+        '</button>' +
+        '<div class="p-3.5 flex flex-col flex-1 gap-2">' +
+          '<div class="min-w-0">' +
+            '<h3 class="text-[14px] font-bold text-slate-900 truncate" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
+            '<p class="text-[11px] text-slate-600 truncate mt-0.5 tabular-nums">Kelas: <strong class="text-slate-800">' + esc(s.Kelas || '-') + '</strong> | NIS: <span class="font-mono">' + esc(s.NIS || '-') + '</span></p>' +
           '</div>' +
-        '</div>' +
-        '<h3 class="text-[14.5px] font-bold text-slate-900 truncate" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
-        '<div class="space-y-1 text-[11.5px] text-slate-700">' +
-          '<div class="truncate"><span class="text-slate-500">Kelas:</span> <strong>' + esc(s.Kelas || '-') + '</strong></div>' +
-          '<div class="truncate"><span class="text-slate-500">Tmp &amp; Tgl Lahir:</span> ' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</div>' +
-          '<div class="truncate font-mono text-[11px]"><span class="font-sans text-slate-500">NIS:</span> ' + esc(s.NIS || '-') + '</div>' +
-          '<div class="truncate font-mono text-[11px]"><span class="font-sans text-slate-500">NISN:</span> ' + esc(s.NISN || '-') + '</div>' +
-          '<div class="truncate font-mono text-[11px]"><span class="font-sans text-slate-500">NIK:</span> ' + esc(s.NIK || '-') + '</div>' +
-          '<div class="truncate"><span class="text-slate-500">JK:</span> ' + esc(s.JK || '-') + '</div>' +
-          '<div class="truncate"><span class="text-slate-500">Asal:</span> ' + esc(s.Sekolah_Sebelumnya || '-') + '</div>' +
-        '</div>' +
-        '<div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200">' +
-          (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 text-center rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">Akta</a>' : '<span class="py-1.5 text-center rounded-md bg-slate-50 text-[11px] text-slate-300">Akta</span>') +
-          (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 text-center rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">KK</a>' : '<span class="py-1.5 text-center rounded-md bg-slate-50 text-[11px] text-slate-300">KK</span>') +
-          (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 text-center rounded-md bg-teal-50 border border-teal-300 text-[11px] font-bold text-teal-800">Buka</a>' : '<span class="py-1.5 text-center rounded-md bg-slate-50 text-[11px] text-slate-300">Biodata</span>') +
-        '</div>' +
-        '<div class="grid grid-cols-2 gap-2">' +
-          '<button onclick="openDetailModal(' + idx + ')" class="py-2 rounded-lg bg-[#0B2241] text-white text-xs font-semibold">View</button>' +
-          '<button onclick="openFormModal(' + idx + ')" class="py-2 rounded-lg bg-amber-500 text-white text-xs font-semibold">Edit</button>' +
+          '<div class="space-y-1 text-[11px] text-slate-600">' +
+            '<p class="truncate">' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</p>' +
+            '<p class="truncate font-mono text-[10.5px]"><span class="font-sans text-slate-500">NISN:</span> ' + esc(s.NISN || '-') + '</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 min-w-0">' +
+            '<span class="px-2 py-0.5 rounded text-[10.5px] font-bold border shrink-0 ' + stCls + '">' + esc(s.Status || '-') + '</span>' +
+            '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10.5px] font-medium text-slate-700 truncate">' + esc(s.Kategori || '-') + '</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2 text-[11px] text-slate-700">' +
+            '<span class="truncate">' + esc(s.JK || '-') + '</span>' +
+            '<span class="truncate text-slate-600">' + esc(s.Sekolah_Sebelumnya || '-') + '</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-1.5 pt-2 mt-auto border-t border-slate-200 text-[11px]">' +
+            (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-[#0B2241]">Akta</a>' : '<span class="text-slate-300">Akta</span>') +
+            (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-[#0B2241]">KK</a>' : '<span class="text-slate-300">KK</span>') +
+            (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-teal-50 border border-teal-300 font-bold text-teal-800">Buka</a>' : '<span class="text-slate-300">Biodata</span>') +
+          '</div>' +
+          '<div class="flex items-center gap-2 pt-1">' +
+            '<button onclick="openDetailModal(' + idx + ')" class="flex-[1.35] py-2 rounded-lg bg-[#0B2241] text-white text-xs font-semibold">View</button>' +
+            '<button onclick="openFormModal(' + idx + ')" class="flex-1 py-2 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold">Edit</button>' +
+          '</div>' +
         '</div>' +
       '</article>';
     }
