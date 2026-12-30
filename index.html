@@ -19,9 +19,6 @@
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace']
-          },
-          colors: {
-            sikl: { navy: '#0B2241', light: '#153560', teal: '#0F766E' }
           }
         }
       }
@@ -30,112 +27,89 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F1F5F9; color: #0F172A; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .modal-backdrop { background: rgba(11, 34, 65, 0.55); backdrop-filter: blur(2px); }
+    .modal-backdrop { background: rgba(11, 34, 65, 0.62); backdrop-filter: blur(2px); }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #F1F5F9; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- TOPBAR -->
-  <header class="bg-[#0B2241] text-white sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <!-- TOPBAR (90% width, clean buttons, no spinning Sync, no GitHub subtitle) -->
+  <header class="bg-[#0B2241] text-white sticky top-0 z-30 border-b border-white/10">
+    <div class="w-[94%] sm:w-[90%] mx-auto h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-full bg-white text-[#0B2241] font-extrabold text-xs flex items-center justify-center shrink-0 border-2 border-[#C9A227]">
-          SIKL
-        </div>
+        <div class="w-10 h-10 rounded-full bg-white text-[#0B2241] font-extrabold text-xs flex items-center justify-center shrink-0 border-2 border-[#C9A227]">SIKL</div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold leading-tight truncate">Database Siswa SIKL</h1>
-          <p class="text-[11px] text-slate-300 truncate hidden sm:block">Sekolah Indonesia Kuala Lumpur · GitHub Frontend &amp; Apps Script</p>
+          <p class="text-[11px] text-slate-300 truncate hidden sm:block">Sekolah Indonesia Kuala Lumpur</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0 overflow-x-auto">
-        <span id="totalBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#153560] text-xs font-semibold whitespace-nowrap tabular-nums">
-          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="totalBadge" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#153560] border border-white/15 text-xs font-semibold whitespace-nowrap tabular-nums">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-teal-300"></i>
           <span>0 Siswa Terdaftar</span>
         </span>
-        <button onclick="openClassExportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold whitespace-nowrap transition">
+        <button onclick="openClassExportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-teal-600 text-xs font-semibold whitespace-nowrap transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Unduh Per Kelas</span>
         </button>
-        <a href="https://docs.google.com/spreadsheets/d/1dfjvXFpq8I1vKobAw7453XxGDABsNEEnGjzrHqqA2-c/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold whitespace-nowrap transition">
+        <a href="https://docs.google.com/spreadsheets/d/1dfjvXFpq8I1vKobAw7453XxGDABsNEEnGjzrHqqA2-c/edit" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold whitespace-nowrap transition">
           <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
           <span class="hidden lg:inline">Spreadsheet</span>
         </a>
-        <a href="https://drive.google.com/drive/folders/1Danh2YAjX-mthbsolqDbI0v8UpJ9zHV4" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold whitespace-nowrap transition">
+        <a href="https://drive.google.com/drive/folders/1Danh2YAjX-mthbsolqDbI0v8UpJ9zHV4" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold whitespace-nowrap transition">
           <i data-lucide="folder" class="w-3.5 h-3.5"></i>
           <span class="hidden lg:inline">Folder Foto Drive</span>
         </a>
-        <button onclick="syncOrConfigure()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#153560] hover:bg-[#1E4478] border border-slate-500/40 text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Sync Apps Script</span>
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- SEARCH BAR & API BANNER -->
+  <!-- SEARCH BAR + TOGGLE FILTER + VIEW SWITCHER -->
   <div class="bg-white border-b border-slate-200 sticky top-16 z-20">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div class="relative flex-1">
+    <div class="w-[94%] sm:w-[90%] mx-auto py-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+      <button id="toggleFilterBtn" onclick="toggleSidebar()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 bg-[#E8F0F7] hover:bg-[#DCE7F2] text-[#0B2241] text-xs font-bold whitespace-nowrap shrink-0">
+        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        <span>Sembunyikan Filter</span>
+      </button>
+      <div class="relative flex-1 min-w-0">
         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Cari Nama, NIS, NISN, NIK, Tempat Lahir, atau Kelas Siswa..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B2241]/20 focus:border-[#0B2241]" />
+        <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Cari Nama, NIS, NISN, NIK, Tempat Lahir, atau Kelas Siswa..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B2241]/15 focus:border-[#0B2241]" />
       </div>
-      <div class="flex items-center justify-between sm:justify-end gap-2">
-        <button onclick="openConfigModal()" id="connStatusBtn" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap">
-          Atur API_URL
+      <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg border border-slate-300 self-end sm:self-auto shrink-0">
+        <button id="btnViewCard" onclick="setView('card')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Tampilan Kartu
         </button>
-        <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg border border-slate-200">
-          <button id="btnViewCard" onclick="setView('card')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Tampilan Kartu
-          </button>
-          <button id="btnViewTable" onclick="setView('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="table" class="w-3.5 h-3.5"></i> Tampilan Tabel
-          </button>
-        </div>
+        <button id="btnViewTable" onclick="setView('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="table" class="w-3.5 h-3.5"></i> Tampilan Tabel
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- MAIN WORKSPACE -->
-  <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col lg:flex-row gap-5">
-    <!-- SIDEBAR FILTER -->
-    <aside class="w-full lg:w-[270px] shrink-0">
-      <div class="bg-white border border-slate-200 rounded-xl p-4 lg:sticky lg:top-[138px]">
-        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-          <h2 class="text-xs font-bold uppercase tracking-wide text-[#0B2241] flex items-center gap-1.5">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filter Data Siswa
+  <!-- MAIN WORKSPACE (90% width) -->
+  <main class="w-[94%] sm:w-[90%] mx-auto py-5 flex-1 flex flex-col lg:flex-row gap-5 items-start">
+    <!-- TINTED TOGGLEABLE SIDEBAR -->
+    <aside id="filterSidebar" class="w-full lg:w-[278px] shrink-0">
+      <div class="bg-[#E8F0F7] border border-slate-300 rounded-xl overflow-hidden lg:sticky lg:top-[138px]">
+        <div class="bg-[#0B2241] text-white px-4 py-3 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wide flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-teal-300"></i> Filter Data Siswa
           </h2>
-          <button onclick="resetFilters()" class="text-xs font-semibold text-teal-700 hover:underline">Reset</button>
+          <button onclick="resetFilters()" class="text-xs font-semibold text-amber-300 hover:underline">Reset</button>
         </div>
-
-        <div class="space-y-4">
+        <div class="p-4 space-y-4">
+          <div id="msKelasWrap"></div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas</label>
-            <select id="filterKelas" onchange="applyFilters()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0B2241]"></select>
+            <p class="text-xs font-bold text-[#0B2241] mb-1.5">Status</p>
+            <div id="filterStatusList" class="space-y-1.5 bg-white/80 border border-slate-300/80 rounded-lg p-2.5"></div>
           </div>
-
+          <div id="msKategoriWrap"></div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status</label>
-            <div id="filterStatusList" class="space-y-1.5"></div>
+            <p class="text-xs font-bold text-[#0B2241] mb-1.5">Jenis Kelamin</p>
+            <div id="filterJkList" class="space-y-1.5 bg-white/80 border border-slate-300/80 rounded-lg p-2.5"></div>
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori</label>
-            <div id="filterKategoriList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Kelamin</label>
-            <div id="filterJkList" class="space-y-1.5"></div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sekolah Sebelumnya</label>
-            <select id="filterSekolah" onchange="applyFilters()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0B2241]"></select>
-          </div>
-
+          <div id="msSekolahWrap"></div>
           <button onclick="openFormModal(null)" class="w-full py-2.5 px-4 rounded-lg bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Siswa Baru
           </button>
@@ -143,27 +117,20 @@
       </div>
     </aside>
 
-    <!-- CONTENT AREA -->
-    <section class="flex-1 min-w-0">
-      <div class="flex items-center justify-between mb-3">
-        <p id="resultInfo" class="text-xs font-medium text-slate-600 tabular-nums">Memuat data...</p>
-        <p id="lastSyncText" class="text-[11px] text-slate-500 hidden sm:block"></p>
+    <!-- CONTENT -->
+    <section class="flex-1 min-w-0 w-full">
+      <div class="flex items-center justify-between mb-3.5">
+        <p id="resultInfo" class="text-xs sm:text-sm font-medium text-slate-600 tabular-nums">Memuat data...</p>
       </div>
       <div id="contentArea"></div>
     </section>
   </main>
 
-  <!-- MODAL ROOT -->
   <div id="modalRoot"></div>
-  <div id="toastRoot" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+  <div id="toastRoot" class="fixed bottom-5 right-5 z-[80] space-y-2"></div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI UTAMA (WAJIB ISI API_URL DENGAN WEB APP URL APPS SCRIPT ANDA)
-    // =========================================================================
-    const DEFAULT_API_URL = ''; // Tempel URL https://script.google.com/macros/s/.../exec di sini
-    const SPREADSHEET_ID = '1dfjvXFpq8I1vKobAw7453XxGDABsNEEnGjzrHqqA2-c';
-    const DRIVE_FOLDER_ID = '1Danh2YAjX-mthbsolqDbI0v8UpJ9zHV4';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzBYr5uQ1vPOveORehHAvQnRoBbX8P3qoRpMbzSAEFjv8IPi9YhQpZMdnM2GCKbZbXULA/exec';
     const COLUMNS = [
       'Tgl_Diterima','Status','Kategori','NIS','NISN','NIK','Kelas','Nama_Lengkap',
       'Tmp_Lahir','Tgl_Lahir','JK','Nama_Ayah','Nama_Ibu','Nama_Wali','Hubungan_Wali',
@@ -187,34 +154,32 @@
       Sekolah_Sebelumnya: ['TK SIKL','SD SIKL','SMP SIKL','PKBM PNF KBRI KL','Lainnya']
     };
 
-    let state = {
-      apiUrl: localStorage.getItem('sikl_api_url') || DEFAULT_API_URL,
+    const state = {
       students: [],
       filtered: [],
       referensi: JSON.parse(JSON.stringify(DEFAULT_REF)),
       view: 'card',
+      sidebarVisible: true,
+      selectedKelas: [],
       selectedStatus: [],
       selectedKategori: [],
       selectedJk: [],
-      lastSync: ''
+      selectedSekolah: [],
+      openDropdown: null,
+      previewBlobUrl: null,
+      previewFileName: '',
+      previewDoc: null
     };
 
     function esc(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
-
     function safeUrl(u) {
       const s = String(u || '').trim();
       if (!s) return '';
       if (s.startsWith('data:image/')) return s;
-      try {
-        const parsed = new URL(s);
-        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.toString() : '';
-      } catch (e) { return ''; }
+      try { const p = new URL(s); return (p.protocol === 'https:' || p.protocol === 'http:') ? p.toString() : ''; } catch (e) { return ''; }
     }
-
     function driveThumb(u) {
       const s = String(u || '').trim();
       if (!s) return '';
@@ -222,138 +187,111 @@
       const m = s.match(/\/file\/d\/([a-zA-Z0-9_-]{15,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
       return m ? ('https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w600') : safeUrl(s);
     }
-
-    function initials(name) {
-      const p = String(name || 'SW').trim().split(/\s+/).filter(Boolean);
+    function initials(n) {
+      const p = String(n || 'SW').trim().split(/\s+/).filter(Boolean);
       return p.length === 1 ? p[0].slice(0,2).toUpperCase() : (p[0][0]+p[1][0]).toUpperCase();
     }
-
     function fmtDate(d) {
-      if (!d) return '-';
-      const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (m) return m[3] + '-' + m[2] + '-' + m[1];
-      return String(d);
+      const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : (d || '-');
     }
-
     function toast(msg, type) {
       const el = document.createElement('div');
-      const cls = type === 'error' ? 'bg-red-700' : type === 'info' ? 'bg-[#0B2241]' : 'bg-emerald-700';
-      el.className = cls + ' text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-lg';
+      el.className = (type === 'error' ? 'bg-red-700' : 'bg-emerald-700') + ' text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-lg';
       el.textContent = msg;
       document.getElementById('toastRoot').appendChild(el);
       setTimeout(() => el.remove(), 3500);
     }
 
-    async function loadData() {
-      const btn = document.getElementById('connStatusBtn');
-      const icon = document.getElementById('syncIcon');
-      if (!state.apiUrl) {
-        btn.textContent = 'Hubungkan API_URL';
-        btn.className = 'px-3 py-2 text-xs font-semibold rounded-lg bg-amber-50 border border-amber-300 text-amber-800 whitespace-nowrap';
-        state.students = JSON.parse(localStorage.getItem('sikl_local_students') || '[]');
-        renderSidebar();
-        applyFilters();
-        return;
-      }
-      icon.classList.add('animate-spin');
-      try {
-        const sep = state.apiUrl.includes('?') ? '&' : '?';
-        const res = await fetch(state.apiUrl + sep + 'action=getAll&t=' + Date.now());
-        const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat data.');
-        state.students = Array.isArray(json.data) ? json.data : [];
-        if (json.referensi) state.referensi = Object.assign({}, DEFAULT_REF, json.referensi);
-        state.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        btn.textContent = 'Terhubung Sheets';
-        btn.className = 'px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 whitespace-nowrap';
-        document.getElementById('lastSyncText').textContent = 'Sinkron terakhir: ' + state.lastSync;
-        renderSidebar();
-        applyFilters();
-        toast('Berhasil sinkronisasi ' + state.students.length + ' data siswa.');
-      } catch (err) {
-        toast('Gagal sinkron: ' + err.message, 'error');
-      } finally {
-        icon.classList.remove('animate-spin');
-      }
+    function toggleSidebar() {
+      state.sidebarVisible = !state.sidebarVisible;
+      document.getElementById('filterSidebar').style.display = state.sidebarVisible ? '' : 'none';
+      const btn = document.getElementById('toggleFilterBtn');
+      btn.querySelector('span').textContent = state.sidebarVisible ? 'Sembunyikan Filter' : 'Tampilkan Filter';
+      btn.className = state.sidebarVisible
+        ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 bg-[#E8F0F7] hover:bg-[#DCE7F2] text-[#0B2241] text-xs font-bold whitespace-nowrap shrink-0'
+        : 'inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-[#0B2241] bg-[#0B2241] text-white text-xs font-bold whitespace-nowrap shrink-0';
+      renderContent();
     }
 
-    function syncOrConfigure() {
-      if (!state.apiUrl) openConfigModal();
-      else loadData();
+    function renderMultiDropdown(wrapId, key, label, placeholder, options) {
+      const sel = state[key];
+      const isOpen = state.openDropdown === key;
+      const summary = sel.length === 0 ? placeholder : (sel.length === 1 ? sel[0] : (sel.length + ' dipilih'));
+      document.getElementById(wrapId).innerHTML =
+        '<div class="relative">' +
+          '<div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-[#0B2241]">' + label + '</span>' +
+          (sel.length ? '<button type="button" onclick="clearMulti(\'' + key + '\')" class="text-[11px] font-semibold text-teal-700 hover:underline">Hapus</button>' : '') + '</div>' +
+          '<button type="button" onclick="toggleDropdown(\'' + key + '\')" class="w-full px-3 py-2 text-xs bg-white border ' + (sel.length ? 'border-[#0F766E]' : 'border-slate-300') + ' rounded-lg flex items-center justify-between gap-2 text-left">' +
+            '<span class="truncate ' + (sel.length ? 'font-semibold text-slate-900' : 'text-slate-500') + '">' + esc(summary) + '</span>' +
+            '<i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>' +
+          '</button>' +
+          (isOpen ? '<div class="absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-300 rounded-xl shadow-xl p-1.5 max-h-52 overflow-y-auto space-y-0.5">' +
+            options.map(opt => {
+              const checked = sel.includes(opt) ? 'checked' : '';
+              return '<label class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-slate-100 text-xs cursor-pointer"><input type="checkbox" ' + checked + ' onchange="toggleMultiItem(\'' + key + '\', \'' + esc(opt) + '\')" class="rounded border-slate-300 text-[#0F766E]" /><span class="truncate">' + esc(opt) + '</span></label>';
+            }).join('') +
+            '<div class="pt-1.5 mt-1 border-t border-slate-100 flex justify-between px-1"><button type="button" onclick="selectAllMulti(\'' + key + '\')" class="text-[11px] font-semibold text-[#0B2241]">Pilih Semua</button><button type="button" onclick="toggleDropdown(null)" class="text-[11px] font-semibold text-teal-700">Selesai</button></div>' +
+          '</div>' : '') +
+        '</div>';
+    }
+
+    function toggleDropdown(key) {
+      state.openDropdown = state.openDropdown === key ? null : key;
+      renderSidebar();
+      lucide.createIcons();
+    }
+    function toggleMultiItem(key, val) {
+      const idx = state[key].indexOf(val);
+      if (idx >= 0) state[key].splice(idx, 1); else state[key].push(val);
+      renderSidebar(); applyFilters();
+    }
+    function clearMulti(key) { state[key] = []; renderSidebar(); applyFilters(); }
+    function selectAllMulti(key) {
+      const map = { selectedKelas: state.referensi.Kelas, selectedKategori: state.referensi.Kategori, selectedSekolah: state.referensi.Sekolah_Sebelumnya };
+      state[key] = (map[key] || []).slice();
+      renderSidebar(); applyFilters();
     }
 
     function renderSidebar() {
-      const kSel = document.getElementById('filterKelas');
-      const prevK = kSel.value;
-      kSel.innerHTML = '<option value="">Semua Kelas (TK, SD, SMP, SMA)</option>' +
-        state.referensi.Kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
-      kSel.value = prevK;
-
-      const sSel = document.getElementById('filterSekolah');
-      const prevS = sSel.value;
-      sSel.innerHTML = '<option value="">Semua Sekolah Asal</option>' +
-        state.referensi.Sekolah_Sebelumnya.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
-      sSel.value = prevS;
+      renderMultiDropdown('msKelasWrap', 'selectedKelas', 'Kelas', 'Pilih Kelas (Multi)', state.referensi.Kelas);
+      renderMultiDropdown('msKategoriWrap', 'selectedKategori', 'Kategori', 'Pilih Kategori (Multi)', state.referensi.Kategori);
+      renderMultiDropdown('msSekolahWrap', 'selectedSekolah', 'Sekolah Sebelumnya', 'Pilih Asal (Multi)', state.referensi.Sekolah_Sebelumnya);
 
       document.getElementById('filterStatusList').innerHTML = state.referensi.Status.map(st => {
         const count = state.students.filter(r => r.Status === st).length;
         const checked = state.selectedStatus.includes(st) ? 'checked' : '';
-        return '<label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">' +
-          '<span class="flex items-center gap-2"><input type="checkbox" ' + checked + ' onchange="toggleArr(\'selectedStatus\', \'' + esc(st) + '\')" class="rounded border-slate-300 text-[#0B2241]" />' + esc(st) + '</span>' +
-          '<span class="text-slate-400 tabular-nums">' + count + '</span></label>';
-      }).join('');
-
-      document.getElementById('filterKategoriList').innerHTML = state.referensi.Kategori.map(cat => {
-        const checked = state.selectedKategori.includes(cat) ? 'checked' : '';
-        return '<label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">' +
-          '<input type="checkbox" ' + checked + ' onchange="toggleArr(\'selectedKategori\', \'' + esc(cat) + '\')" class="rounded border-slate-300 text-[#0B2241]" />' +
-          '<span class="truncate">' + esc(cat) + '</span></label>';
+        return '<label class="flex items-center justify-between text-xs text-slate-800 cursor-pointer"><span class="flex items-center gap-2"><input type="checkbox" ' + checked + ' onchange="toggleMultiItem(\'selectedStatus\', \'' + esc(st) + '\')" class="rounded border-slate-400 text-[#0F766E]" />' + esc(st) + '</span><span class="text-slate-500 tabular-nums">' + count + '</span></label>';
       }).join('');
 
       document.getElementById('filterJkList').innerHTML = state.referensi.JK.map(jk => {
         const checked = state.selectedJk.includes(jk) ? 'checked' : '';
-        return '<label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">' +
-          '<input type="checkbox" ' + checked + ' onchange="toggleArr(\'selectedJk\', \'' + esc(jk) + '\')" class="rounded border-slate-300 text-[#0B2241]" />' +
-          esc(jk) + '</label>';
+        return '<label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer"><input type="checkbox" ' + checked + ' onchange="toggleMultiItem(\'selectedJk\', \'' + esc(jk) + '\')" class="rounded border-slate-400 text-[#0F766E]" />' + esc(jk) + '</label>';
       }).join('');
-    }
-
-    function toggleArr(key, val) {
-      const idx = state[key].indexOf(val);
-      if (idx >= 0) state[key].splice(idx, 1);
-      else state[key].push(val);
-      applyFilters();
+      lucide.createIcons();
     }
 
     function resetFilters() {
       document.getElementById('searchInput').value = '';
-      document.getElementById('filterKelas').value = '';
-      document.getElementById('filterSekolah').value = '';
-      state.selectedStatus = [];
-      state.selectedKategori = [];
-      state.selectedJk = [];
-      renderSidebar();
-      applyFilters();
+      state.selectedKelas = []; state.selectedStatus = []; state.selectedKategori = []; state.selectedJk = []; state.selectedSekolah = [];
+      state.openDropdown = null;
+      renderSidebar(); applyFilters();
     }
 
     function applyFilters() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const kelas = document.getElementById('filterKelas').value;
-      const sekolah = document.getElementById('filterSekolah').value;
-
       state.filtered = state.students.filter(s => {
         if (q) {
           const hay = [s.Nama_Lengkap, s.NIS, s.NISN, s.NIK, s.Tmp_Lahir, s.Kelas].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        if (kelas && s.Kelas !== kelas) return false;
-        if (sekolah && s.Sekolah_Sebelumnya !== sekolah) return false;
+        if (state.selectedKelas.length && !state.selectedKelas.includes(s.Kelas)) return false;
         if (state.selectedStatus.length && !state.selectedStatus.includes(s.Status)) return false;
         if (state.selectedKategori.length && !state.selectedKategori.includes(s.Kategori)) return false;
         if (state.selectedJk.length && !state.selectedJk.includes(s.JK)) return false;
+        if (state.selectedSekolah.length && !state.selectedSekolah.includes(s.Sekolah_Sebelumnya)) return false;
         return true;
       });
-
       document.getElementById('totalBadge').querySelector('span').textContent = state.students.length + ' Siswa Terdaftar';
       document.getElementById('resultInfo').textContent = 'Menampilkan ' + state.filtered.length + ' dari ' + state.students.length + ' data siswa';
       renderContent();
@@ -363,417 +301,242 @@
       state.view = v;
       const bCard = document.getElementById('btnViewCard');
       const bTable = document.getElementById('btnViewTable');
-      if (v === 'card') {
-        bCard.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap';
-        bTable.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap';
-      } else {
-        bTable.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap';
-        bCard.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap';
-      }
+      bCard.className = v === 'card' ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap' : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 inline-flex items-center gap-1.5 whitespace-nowrap';
+      bTable.className = v === 'table' ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap' : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 inline-flex items-center gap-1.5 whitespace-nowrap';
       renderContent();
     }
 
     function renderContent() {
       const container = document.getElementById('contentArea');
-      if (state.filtered.length === 0) {
-        container.innerHTML = '<div class="bg-white border border-slate-200 rounded-xl p-12 text-center">' +
-          '<p class="text-sm font-semibold text-slate-800 mb-1">Belum ada data siswa yang ditampilkan</p>' +
-          '<p class="text-xs text-slate-500 mb-4">' + (state.apiUrl ? 'Coba ubah kata kunci pencarian atau reset filter.' : 'Hubungkan URL Web App Apps Script Anda atau tambahkan data siswa baru.') + '</p>' +
-          '<div class="flex justify-center gap-2">' +
-          (!state.apiUrl ? '<button onclick="openConfigModal()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0B2241] text-white">Atur API_URL</button>' : '') +
-          '<button onclick="openFormModal(null)" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white">+ Tambah Siswa Baru</button>' +
-          '</div></div>';
+      if (!state.filtered.length) {
+        container.innerHTML = '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-12 text-center"><p class="text-sm font-bold text-slate-800">Tidak ada data siswa yang cocok</p></div>';
         return;
       }
-
       if (state.view === 'card') {
-        container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">' +
-          state.filtered.map((s, idx) => renderCardHtml(s, idx)).join('') + '</div>';
+        const cols = state.sidebarVisible ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
+        container.innerHTML = '<div class="grid ' + cols + ' gap-4">' + state.filtered.map((s, i) => renderCard(s, i)).join('') + '</div>';
       } else {
-        container.innerHTML = renderTableHtml(state.filtered);
+        container.innerHTML = renderTable(state.filtered);
       }
       lucide.createIcons();
     }
 
-    function renderCardHtml(s, idx) {
+    function renderCard(s, idx) {
       const photo = driveThumb(s.Foto);
       const isAktif = String(s.Status).toLowerCase() === 'aktif';
-      const statusCls = isAktif ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-amber-700 bg-amber-50 border-amber-200';
-      const akta = safeUrl(s.Akta_Lahir);
-      const kk = safeUrl(s.Kartu_Keluarga);
-      const bio = safeUrl(s.Biodata);
+      const stCls = isAktif ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+      const akta = safeUrl(s.Akta_Lahir), kk = safeUrl(s.Kartu_Keluarga), bio = safeUrl(s.Biodata);
 
-      return '<article class="bg-white border border-slate-200 rounded-xl p-3.5 hover:border-slate-300 transition flex flex-col justify-between gap-3">' +
-        '<div class="flex gap-3 min-w-0">' +
-          '<button type="button" onclick="openPhotoModal(' + idx + ')" title="Perbesar Foto" class="w-[68px] h-[90px] rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0 hover:opacity-90 transition">' +
-            (photo ? '<img src="' + esc(photo) + '" alt="' + esc(s.Nama_Lengkap) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
-            '<div class="w-full h-full items-center justify-center bg-[#0B2241]/10 text-[#0B2241] font-bold text-sm" style="display:' + (photo ? 'none' : 'flex') + '">' + esc(initials(s.Nama_Lengkap)) + '</div>' +
+      return '<article class="bg-white border-[1.5px] border-slate-300 rounded-xl p-3.5 shadow-sm hover:border-[#0B2241]/50 transition flex flex-col justify-between gap-2.5">' +
+        '<div class="flex items-start justify-between gap-2.5">' +
+          '<button type="button" onclick="openPhotoModal(' + idx + ')" class="w-[64px] h-[80px] rounded-lg overflow-hidden bg-slate-100 border border-slate-300 shrink-0">' +
+            (photo ? '<img src="' + esc(photo) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
+            '<div class="w-full h-full items-center justify-center bg-slate-200 text-[#0B2241] font-bold text-sm" style="display:' + (photo ? 'none' : 'flex') + '">' + esc(initials(s.Nama_Lengkap)) + '</div>' +
           '</button>' +
-          '<div class="flex-1 min-w-0">' +
-            '<h3 class="text-sm font-bold text-slate-900 truncate" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
-            '<div class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] leading-snug">' +
-              '<div class="truncate"><span class="text-slate-400">Kelas:</span> <strong class="text-slate-700">' + esc(s.Kelas || '-') + '</strong></div>' +
-              '<div class="truncate"><span class="text-slate-400">JK:</span> <span class="text-slate-700">' + esc(s.JK || '-') + '</span></div>' +
-              '<div class="col-span-2 truncate"><span class="text-slate-400">Lahir:</span> <span class="text-slate-700">' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</span></div>' +
-              '<div class="truncate font-mono text-[10.5px]"><span class="font-sans text-slate-400">NIS:</span> ' + esc(s.NIS || '-') + '</div>' +
-              '<div class="truncate font-mono text-[10.5px]"><span class="font-sans text-slate-400">NISN:</span> ' + esc(s.NISN || '-') + '</div>' +
-              '<div class="col-span-2 truncate font-mono text-[10.5px]"><span class="font-sans text-slate-400">NIK:</span> ' + esc(s.NIK || '-') + '</div>' +
-              '<div class="col-span-2 truncate"><span class="text-slate-400">Asal:</span> <span class="text-slate-700">' + esc(s.Sekolah_Sebelumnya || '-') + '</span></div>' +
-            '</div>' +
+          '<div class="flex flex-col items-end gap-1.5 min-w-0 flex-1 pt-0.5">' +
+            '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' + stCls + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
+            '<span class="max-w-full truncate px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-700">' + esc(s.Kategori || '-') + '</span>' +
           '</div>' +
         '</div>' +
-        '<div class="pt-2.5 border-t border-slate-100 space-y-2">' +
-          '<div class="flex items-center justify-between gap-2 text-[11px]">' +
-            '<span class="px-2 py-0.5 rounded font-semibold border ' + statusCls + '">' + esc(s.Status || '-') + '</span>' +
-            '<span class="text-slate-500 truncate">' + esc(s.Kategori || '-') + '</span>' +
-          '</div>' +
-          '<div class="flex items-center justify-between gap-2">' +
-            '<div class="flex items-center gap-1.5 text-[11px]">' +
-              (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Akta</a>' : '<span class="px-2 py-1 rounded bg-slate-50 text-slate-300">Akta</span>') +
-              (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">KK</a>' : '<span class="px-2 py-1 rounded bg-slate-50 text-slate-300">KK</span>') +
-              (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 font-semibold">Buka</a>' : '<span class="px-2 py-1 rounded bg-slate-50 text-slate-300">Biodata</span>') +
-            '</div>' +
-            '<div class="flex items-center gap-1.5 shrink-0">' +
-              '<button onclick="openDetailModal(' + idx + ')" class="px-2.5 py-1 rounded-md bg-[#0B2241] hover:bg-[#153560] text-white text-[11px] font-semibold">View</button>' +
-              '<button onclick="openFormModal(' + idx + ')" class="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold">Edit</button>' +
-            '</div>' +
-          '</div>' +
+        '<h3 class="text-[14.5px] font-bold text-slate-900 truncate" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
+        '<div class="space-y-1 text-[11.5px] text-slate-700">' +
+          '<div class="truncate"><span class="text-slate-500">Kelas:</span> <strong>' + esc(s.Kelas || '-') + '</strong></div>' +
+          '<div class="truncate"><span class="text-slate-500">Tmp &amp; Tgl Lahir:</span> ' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</div>' +
+          '<div class="truncate font-mono text-[11px]"><span class="font-sans text-slate-500">NIS:</span> ' + esc(s.NIS || '-') + '</div>' +
+          '<div class="truncate font-mono text-[11px]"><span class="font-sans text-slate-500">NISN:</span> ' + esc(s.NISN || '-') + '</div>' +
+          '<div class="truncate font-mono text-[11px]"><span class="font-sans text-slate-500">NIK:</span> ' + esc(s.NIK || '-') + '</div>' +
+          '<div class="truncate"><span class="text-slate-500">JK:</span> ' + esc(s.JK || '-') + '</div>' +
+          '<div class="truncate"><span class="text-slate-500">Asal:</span> ' + esc(s.Sekolah_Sebelumnya || '-') + '</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200">' +
+          (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 text-center rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">Akta</a>' : '<span class="py-1.5 text-center rounded-md bg-slate-50 text-[11px] text-slate-300">Akta</span>') +
+          (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 text-center rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">KK</a>' : '<span class="py-1.5 text-center rounded-md bg-slate-50 text-[11px] text-slate-300">KK</span>') +
+          (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 text-center rounded-md bg-teal-50 border border-teal-300 text-[11px] font-bold text-teal-800">Buka</a>' : '<span class="py-1.5 text-center rounded-md bg-slate-50 text-[11px] text-slate-300">Biodata</span>') +
+        '</div>' +
+        '<div class="grid grid-cols-2 gap-2">' +
+          '<button onclick="openDetailModal(' + idx + ')" class="py-2 rounded-lg bg-[#0B2241] text-white text-xs font-semibold">View</button>' +
+          '<button onclick="openFormModal(' + idx + ')" class="py-2 rounded-lg bg-amber-500 text-white text-xs font-semibold">Edit</button>' +
         '</div>' +
       '</article>';
     }
 
-    function renderTableHtml(rows) {
-      return '<div class="bg-white border border-slate-200 rounded-xl overflow-hidden"><div class="overflow-x-auto">' +
-        '<table class="w-full text-xs text-left border-collapse">' +
-          '<thead class="bg-[#0B2241] text-white">' +
-            '<tr><th class="px-3 py-2.5 whitespace-nowrap">No</th>' +
-            COLUMNS.map(c => '<th class="px-3 py-2.5 whitespace-nowrap">' + esc(c) + '</th>').join('') +
-            '<th class="px-3 py-2.5 whitespace-nowrap sticky right-0 bg-[#0B2241]">Aksi</th></tr>' +
-          '</thead><tbody class="divide-y divide-slate-100">' +
-          rows.map((s, idx) => '<tr class="hover:bg-slate-50"><td class="px-3 py-2 tabular-nums">' + (idx + 1) + '</td>' +
-            COLUMNS.map(c => {
-              const v = s[c] || '';
-              if (c === 'Biodata') {
-                const u = safeUrl(v);
-                return '<td class="px-3 py-2 whitespace-nowrap">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-teal-600 text-white font-semibold hover:bg-teal-700">Buka</a>' : '<span class="text-slate-400">-</span>') + '</td>';
-              }
-              if (c === 'Akta_Lahir' || c === 'Kartu_Keluarga') {
-                const u = safeUrl(v);
-                return '<td class="px-3 py-2 whitespace-nowrap">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline font-medium">Lihat</a>' : '-') + '</td>';
-              }
-              if (c === 'Foto') {
-                const u = driveThumb(v);
-                return '<td class="px-3 py-2 whitespace-nowrap">' + (u ? '<button onclick="openPhotoModal(' + idx + ')" class="text-blue-700 hover:underline font-medium">Foto</button>' : '-') + '</td>';
-              }
-              if (c === 'NIS' || c === 'NISN' || c === 'NIK') {
-                return '<td class="px-3 py-2 whitespace-nowrap font-mono text-[11px] tabular-nums">' + esc(v || '-') + '</td>';
-              }
-              return '<td class="px-3 py-2 whitespace-nowrap">' + esc(v || '-') + '</td>';
-            }).join('') +
-            '<td class="px-3 py-2 whitespace-nowrap sticky right-0 bg-white border-l border-slate-100">' +
-              '<button onclick="openDetailModal(' + idx + ')" class="px-2 py-1 rounded bg-[#0B2241] text-white font-semibold mr-1">View</button>' +
-              '<button onclick="openFormModal(' + idx + ')" class="px-2 py-1 rounded bg-amber-500 text-white font-semibold">Edit</button>' +
-            '</td></tr>'
-          ).join('') +
-          '</tbody></table></div></div>';
+    function renderTable(rows) {
+      return '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse">' +
+        '<thead class="bg-[#0B2241] text-white"><tr><th class="px-3 py-2.5">No</th>' +
+        COLUMNS.map(c => '<th class="px-3 py-2.5 whitespace-nowrap">' + esc(c) + '</th>').join('') +
+        '<th class="px-3 py-2.5 sticky right-0 bg-[#0B2241]">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+        rows.map((s, idx) => '<tr class="hover:bg-slate-50"><td class="px-3 py-2 tabular-nums">' + (idx + 1) + '</td>' +
+          COLUMNS.map(c => {
+            const v = s[c] || '';
+            if (c === 'Biodata') { const u = safeUrl(v); return '<td class="px-3 py-2">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[#0F766E] text-white font-semibold">Buka</a>' : '-') + '</td>'; }
+            if (c === 'Akta_Lahir' || c === 'Kartu_Keluarga') { const u = safeUrl(v); return '<td class="px-3 py-2">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-semibold hover:underline">Lihat</a>' : '-') + '</td>'; }
+            if (c === 'Foto') return '<td class="px-3 py-2"><button onclick="openPhotoModal(' + idx + ')" class="text-blue-700 font-semibold hover:underline">Foto</button></td>';
+            return '<td class="px-3 py-2 whitespace-nowrap">' + esc(v || '-') + '</td>';
+          }).join('') +
+          '<td class="px-3 py-2 whitespace-nowrap sticky right-0 bg-white"><button onclick="openDetailModal(' + idx + ')" class="px-2 py-1 rounded bg-[#0B2241] text-white mr-1">View</button><button onclick="openFormModal(' + idx + ')" class="px-2 py-1 rounded bg-amber-500 text-white">Edit</button></td></tr>'
+        ).join('') + '</tbody></table></div></div>';
     }
 
-    function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+    function closeModal() {
+      if (state.previewBlobUrl) { URL.revokeObjectURL(state.previewBlobUrl); state.previewBlobUrl = null; state.previewDoc = null; }
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+
+    function openPdfPreviewModal(title, fileName, doc) {
+      const blobUrl = URL.createObjectURL(doc.output('blob'));
+      state.previewBlobUrl = blobUrl;
+      state.previewFileName = fileName;
+      state.previewDoc = doc;
+      document.getElementById('modalRoot').innerHTML =
+        '<div class="fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
+          '<div class="bg-white rounded-2xl w-[94vw] max-w-[1040px] h-[90vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">' +
+            '<div class="bg-[#0B2241] text-white px-5 py-3.5 flex items-center justify-between gap-3">' +
+              '<div class="min-w-0"><h3 class="text-sm font-bold truncate">' + esc(title) + '</h3><p class="text-[11px] text-slate-300 font-mono truncate">' + esc(fileName) + '</p></div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<a href="' + blobUrl + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-white/10 text-xs font-semibold">Tab Baru</a>' +
+                '<button onclick="downloadActivePreview()" class="px-4 py-2 rounded-lg bg-[#0F766E] text-white text-xs font-bold">Unduh PDF</button>' +
+                '<button onclick="closeModal()" class="text-xl px-2">&times;</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex-1 bg-slate-200 p-3"><iframe src="' + blobUrl + '#toolbar=1" class="w-full h-full bg-white rounded-lg border border-slate-300"></iframe></div>' +
+          '</div></div>';
+    }
+
+    function downloadActivePreview() {
+      if (state.previewDoc && state.previewFileName) {
+        state.previewDoc.save(state.previewFileName);
+        toast('Berhasil mengunduh ' + state.previewFileName);
+      }
+    }
 
     function openPhotoModal(idx) {
-      const s = state.filtered[idx];
-      if (!s) return;
+      const s = state.filtered[idx]; if (!s) return;
       const photo = driveThumb(s.Foto);
       document.getElementById('modalRoot').innerHTML =
         '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
           '<div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl" onclick="event.stopPropagation()">' +
-            '<div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-[#0B2241]">Detail Foto &amp; Profil Siswa</h3><button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button></div>' +
-            '<div class="aspect-[3/4] max-h-[380px] mx-auto rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">' +
+            '<div class="flex justify-between items-center mb-3"><h3 class="text-sm font-bold text-[#0B2241]">Detail Foto &amp; Profil Siswa</h3><button onclick="closeModal()" class="text-xl text-slate-400">&times;</button></div>' +
+            '<div class="w-60 aspect-[3/4] mx-auto rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">' +
               (photo ? '<img src="' + esc(photo) + '" class="w-full h-full object-cover" referrerpolicy="no-referrer" />' : '<span class="text-4xl font-bold text-slate-400">' + esc(initials(s.Nama_Lengkap)) + '</span>') +
             '</div>' +
-            '<div class="text-center mt-4">' +
-              '<h4 class="text-lg font-bold text-slate-900">' + esc(s.Nama_Lengkap) + '</h4>' +
-              '<p class="text-xs text-slate-600 mt-0.5">Kelas ' + esc(s.Kelas || '-') + ' | Sekolah Indonesia Kuala Lumpur</p>' +
-              '<p class="text-[11px] font-mono text-slate-500 mt-1">NIS: ' + esc(s.NIS || '-') + ' &bull; NISN: ' + esc(s.NISN || '-') + '</p>' +
-            '</div>' +
-            '<div class="flex justify-center gap-2 mt-4">' +
-              '<button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700">Tutup</button>' +
-              '<button onclick="openDetailModal(' + idx + ')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white">Detail Lengkap</button>' +
-            '</div></div></div>';
+            '<div class="text-center mt-4"><h4 class="text-lg font-bold">' + esc(s.Nama_Lengkap) + '</h4><p class="text-xs text-slate-600">Kelas ' + esc(s.Kelas || '-') + ' | Sekolah Indonesia Kuala Lumpur</p><p class="text-[11px] font-mono text-slate-500 mt-1">NIS: ' + esc(s.NIS || '-') + ' &middot; NISN: ' + esc(s.NISN || '-') + '</p></div>' +
+            '<div class="flex justify-center gap-2 mt-4"><button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100">Tutup</button><button onclick="openDetailModal(' + idx + ')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white">Detail Lengkap</button></div>' +
+          '</div></div>';
     }
 
     function openDetailModal(idx) {
-      const s = state.filtered[idx];
-      if (!s) return;
+      const s = state.filtered[idx]; if (!s) return;
       const photo = driveThumb(s.Foto);
-      const docRow = (label, val, isBiodata) => {
-        const u = safeUrl(val);
-        return '<div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">' +
-          '<span class="font-medium text-slate-700">' + label + '</span>' +
-          (u ? '<div class="flex items-center gap-1.5"><span class="text-[11px] text-emerald-700 font-medium">Ada</span>' +
-               '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-' + (isBiodata ? 'teal-600 text-white' : 'slate-100 text-slate-700') + ' font-semibold">' + (isBiodata ? 'Buka' : 'Lihat') + '</a></div>'
-             : '<span class="text-[11px] text-slate-400">Belum ada</span>') +
-        '</div>';
-      };
-
+      const bio = safeUrl(s.Biodata);
       document.getElementById('modalRoot').innerHTML =
         '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
           '<div class="bg-slate-50 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">' +
-            '<div class="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between rounded-t-2xl">' +
-              '<div><h3 class="text-base font-bold text-[#0B2241]">Detail Informasi Siswa - SIKL</h3><p class="text-xs text-slate-500">Data lengkap 20 kolom dari Google Sheets</p></div>' +
-              '<button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>' +
-            '</div>' +
+            '<div class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center"><h3 class="text-base font-bold text-[#0B2241]">Detail Informasi Siswa - SIKL</h3><button onclick="closeModal()" class="text-xl text-slate-400">&times;</button></div>' +
             '<div class="p-6 space-y-4">' +
-              '<div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-center sm:items-start">' +
-                '<div class="w-24 h-32 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">' +
-                  (photo ? '<img src="' + esc(photo) + '" class="w-full h-full object-cover" referrerpolicy="no-referrer" />' : '<span class="text-xl font-bold text-slate-400">' + esc(initials(s.Nama_Lengkap)) + '</span>') +
-                '</div>' +
-                '<div class="flex-1 text-center sm:text-left">' +
-                  '<h4 class="text-xl font-bold text-slate-900">' + esc(s.Nama_Lengkap) + '</h4>' +
-                  '<p class="text-xs text-slate-600 mt-1">Kelas: <strong>' + esc(s.Kelas || '-') + '</strong> | NIS: ' + esc(s.NIS || '-') + ' | NISN: ' + esc(s.NISN || '-') + '</p>' +
-                  '<p class="text-xs text-slate-500 mt-1">Diterima: ' + esc(fmtDate(s.Tgl_Diterima)) + ' &middot; ' + esc(s.Status) + ' &middot; ' + esc(s.Kategori) + '</p>' +
-                  '<div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">' +
-                    '<button onclick="exportStudentPdf(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-[#0B2241] text-white text-xs font-semibold">Unduh PDF (F-01)</button>' +
-                    '<button onclick="exportStudentXlsx(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Unduh Excel (.xlsx)</button>' +
-                    '<button onclick="openFormModal(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold">Edit Data</button>' +
-                  '</div>' +
-                '</div>' +
+              '<div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-center">' +
+                '<div class="w-24 h-32 rounded-lg overflow-hidden bg-slate-100 border shrink-0 flex items-center justify-center">' + (photo ? '<img src="' + esc(photo) + '" class="w-full h-full object-cover" referrerpolicy="no-referrer" />' : esc(initials(s.Nama_Lengkap))) + '</div>' +
+                '<div class="flex-1 text-center sm:text-left"><h4 class="text-xl font-bold">' + esc(s.Nama_Lengkap) + '</h4><p class="text-xs text-slate-600 mt-1">Kelas: <strong>' + esc(s.Kelas || '-') + '</strong> | NIS: ' + esc(s.NIS || '-') + ' | NISN: ' + esc(s.NISN || '-') + '</p>' +
+                '<div class="mt-3 flex flex-wrap gap-2 justify-center sm:justify-start">' +
+                  '<button onclick="previewStudentPdf(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold">Preview PDF (F-01)</button>' +
+                  '<button onclick="exportStudentXlsx(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-[#0B2241] text-white text-xs font-semibold">Unduh Excel (.xlsx)</button>' +
+                  (bio ? '<a href="' + esc(bio) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-300 text-teal-800 text-xs font-bold">Buka Biodata</a>' : '') +
+                '</div></div>' +
               '</div>' +
-              '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
-                '<div class="bg-white border border-slate-200 rounded-xl p-4"><h5 class="text-xs font-bold uppercase text-[#0B2241] mb-3">1. Informasi Registrasi &amp; Status</h5><div class="grid grid-cols-2 gap-2 text-xs"><div><p class="text-slate-400">Tgl_Diterima</p><p class="font-semibold">' + esc(fmtDate(s.Tgl_Diterima)) + '</p></div><div><p class="text-slate-400">Status</p><p class="font-semibold">' + esc(s.Status || '-') + '</p></div><div><p class="text-slate-400">Kategori</p><p class="font-semibold">' + esc(s.Kategori || '-') + '</p></div><div><p class="text-slate-400">Kelas</p><p class="font-semibold">' + esc(s.Kelas || '-') + '</p></div><div><p class="text-slate-400">NIS</p><p class="font-mono">' + esc(s.NIS || '-') + '</p></div><div><p class="text-slate-400">NISN</p><p class="font-mono">' + esc(s.NISN || '-') + '</p></div><div class="col-span-2"><p class="text-slate-400">NIK</p><p class="font-mono">' + esc(s.NIK || '-') + '</p></div></div></div>' +
-                '<div class="bg-white border border-slate-200 rounded-xl p-4"><h5 class="text-xs font-bold uppercase text-[#0B2241] mb-3">2. Identitas Diri Siswa</h5><div class="grid grid-cols-2 gap-2 text-xs"><div class="col-span-2"><p class="text-slate-400">Nama Lengkap</p><p class="font-semibold">' + esc(s.Nama_Lengkap || '-') + '</p></div><div><p class="text-slate-400">Tempat Lahir</p><p class="font-semibold">' + esc(s.Tmp_Lahir || '-') + '</p></div><div><p class="text-slate-400">Tanggal Lahir</p><p class="font-semibold">' + esc(fmtDate(s.Tgl_Lahir)) + '</p></div><div><p class="text-slate-400">Jenis Kelamin</p><p class="font-semibold">' + esc(s.JK || '-') + '</p></div><div><p class="text-slate-400">Sekolah Sebelumnya</p><p class="font-semibold">' + esc(s.Sekolah_Sebelumnya || '-') + '</p></div></div></div>' +
-                '<div class="bg-white border border-slate-200 rounded-xl p-4"><h5 class="text-xs font-bold uppercase text-[#0B2241] mb-3">3. Data Orang Tua &amp; Wali</h5><div class="grid grid-cols-2 gap-2 text-xs"><div><p class="text-slate-400">Nama Ayah</p><p class="font-semibold">' + esc(s.Nama_Ayah || '-') + '</p></div><div><p class="text-slate-400">Nama Ibu</p><p class="font-semibold">' + esc(s.Nama_Ibu || '-') + '</p></div><div><p class="text-slate-400">Nama Wali</p><p class="font-semibold">' + esc(s.Nama_Wali || '-') + '</p></div><div><p class="text-slate-400">Hubungan Wali</p><p class="font-semibold">' + esc(s.Hubungan_Wali || '-') + '</p></div></div></div>' +
-                '<div class="bg-white border border-slate-200 rounded-xl p-4"><h5 class="text-xs font-bold uppercase text-[#0B2241] mb-3">4. Berkas &amp; Dokumen Pendukung</h5>' +
-                  docRow('Akta Lahir', s.Akta_Lahir, false) +
-                  docRow('Kartu Keluarga', s.Kartu_Keluarga, false) +
-                  docRow('Foto Siswa', s.Foto, false) +
-                  docRow('Biodata (Link)', s.Biodata, true) +
-                '</div>' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">' +
+                COLUMNS.map(c => '<div class="bg-white border border-slate-200 rounded-lg p-3"><p class="text-slate-400 text-[11px]">' + c + '</p><p class="font-semibold text-slate-800 mt-0.5 break-all">' + esc(s[c] || '-') + '</p></div>').join('') +
               '</div>' +
-            '</div>' +
-            '<div class="bg-white border-t border-slate-200 px-6 py-3 flex justify-end gap-2 rounded-b-2xl">' +
-              '<button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700">Tutup</button>' +
             '</div></div></div>';
     }
 
     function openFormModal(idx) {
       const isEdit = idx !== null && idx !== undefined;
       const s = isEdit ? state.filtered[idx] : { Status: 'Aktif', Kategori: state.referensi.Kategori[0], Kelas: '1A SD', JK: 'Laki-laki', Sekolah_Sebelumnya: 'TK SIKL', Tgl_Diterima: new Date().toISOString().slice(0,10) };
-      const sel = (id, label, arr, val) => '<div><label class="block text-[11px] font-semibold text-slate-700 mb-1">' + label + '</label><select name="' + id + '" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white">' +
-        arr.map(x => '<option value="' + esc(x) + '"' + (x === val ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>';
-      const inp = (id, label, val, type) => '<div><label class="block text-[11px] font-semibold text-slate-700 mb-1">' + label + '</label><input type="' + (type || 'text') + '" name="' + id + '" value="' + esc(val || '') + '" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg" /></div>';
+      const sel = (id, label, arr, val) => '<div><label class="block text-[11px] font-semibold mb-1">' + label + '</label><select name="' + id + '" class="w-full px-3 py-2 text-xs border rounded-lg">' + arr.map(x => '<option value="' + esc(x) + '"' + (x === val ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>';
+      const inp = (id, label, val, type) => '<div><label class="block text-[11px] font-semibold mb-1">' + label + '</label><input type="' + (type || 'text') + '" name="' + id + '" value="' + esc(val || '') + '" class="w-full px-3 py-2 text-xs border rounded-lg" /></div>';
 
       document.getElementById('modalRoot').innerHTML =
         '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
-          '<form id="studentForm" onsubmit="submitStudentForm(event, ' + (isEdit ? idx : -1) + ')" class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">' +
-            '<div class="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between"><h3 class="text-base font-bold text-[#0B2241]">' + (isEdit ? 'Edit Data Siswa' : 'Tambah Siswa Baru') + '</h3><button type="button" onclick="closeModal()" class="text-slate-400 text-xl">&times;</button></div>' +
+          '<form onsubmit="submitStudentForm(event, ' + (isEdit ? idx : -1) + ')" class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">' +
+            '<div class="px-6 py-4 border-b flex justify-between"><h3 class="text-base font-bold text-[#0B2241]">' + (isEdit ? 'Edit Data Siswa' : 'Tambah Siswa Baru') + '</h3><button type="button" onclick="closeModal()" class="text-xl">&times;</button></div>' +
             '<div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-              inp('Tgl_Diterima', 'Tgl Diterima', s.Tgl_Diterima, 'date') +
-              sel('Status', 'Status', state.referensi.Status, s.Status) +
-              sel('Kategori', 'Kategori', state.referensi.Kategori, s.Kategori) +
-              sel('Kelas', 'Kelas', state.referensi.Kelas, s.Kelas) +
-              inp('NIS', 'NIS', s.NIS) +
-              inp('NISN', 'NISN', s.NISN) +
-              inp('NIK', 'NIK', s.NIK) +
-              inp('Nama_Lengkap', 'Nama Lengkap *', s.Nama_Lengkap) +
-              inp('Tmp_Lahir', 'Tempat Lahir', s.Tmp_Lahir) +
-              inp('Tgl_Lahir', 'Tanggal Lahir', s.Tgl_Lahir, 'date') +
-              sel('JK', 'Jenis Kelamin', state.referensi.JK, s.JK) +
-              sel('Sekolah_Sebelumnya', 'Sekolah Sebelumnya', state.referensi.Sekolah_Sebelumnya, s.Sekolah_Sebelumnya) +
-              inp('Nama_Ayah', 'Nama Ayah', s.Nama_Ayah) +
-              inp('Nama_Ibu', 'Nama Ibu', s.Nama_Ibu) +
-              inp('Nama_Wali', 'Nama Wali', s.Nama_Wali) +
-              inp('Hubungan_Wali', 'Hubungan Wali', s.Hubungan_Wali) +
-              inp('Akta_Lahir', 'Link / URL Akta Lahir', s.Akta_Lahir) +
-              inp('Kartu_Keluarga', 'Link / URL Kartu Keluarga', s.Kartu_Keluarga) +
-              inp('Foto', 'Link / URL Foto', s.Foto) +
-              inp('Biodata', 'Link Biodata (akan menjadi tombol Buka)', s.Biodata) +
-              '<div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">' +
-                '<div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload Foto ke Drive (opsional)</label><input type="file" id="upFoto" accept="image/*" class="text-xs w-full" /></div>' +
-                '<div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload Akta Lahir (opsional)</label><input type="file" id="upAkta" class="text-xs w-full" /></div>' +
-                '<div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload Kartu Keluarga (opsional)</label><input type="file" id="upKK" class="text-xs w-full" /></div>' +
-                '<div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload Biodata (opsional)</label><input type="file" id="upBio" class="text-xs w-full" /></div>' +
+              inp('Tgl_Diterima', 'Tgl Diterima', s.Tgl_Diterima, 'date') + sel('Status', 'Status', state.referensi.Status, s.Status) +
+              sel('Kategori', 'Kategori', state.referensi.Kategori, s.Kategori) + sel('Kelas', 'Kelas', state.referensi.Kelas, s.Kelas) +
+              inp('NIS', 'NIS', s.NIS) + inp('NISN', 'NISN', s.NISN) + inp('NIK', 'NIK', s.NIK) + inp('Nama_Lengkap', 'Nama Lengkap *', s.Nama_Lengkap) +
+              inp('Tmp_Lahir', 'Tempat Lahir', s.Tmp_Lahir) + inp('Tgl_Lahir', 'Tanggal Lahir', s.Tgl_Lahir, 'date') +
+              sel('JK', 'JK', state.referensi.JK, s.JK) + sel('Sekolah_Sebelumnya', 'Sekolah Sebelumnya', state.referensi.Sekolah_Sebelumnya, s.Sekolah_Sebelumnya) +
+              inp('Nama_Ayah', 'Nama Ayah', s.Nama_Ayah) + inp('Nama_Ibu', 'Nama Ibu', s.Nama_Ibu) +
+              inp('Nama_Wali', 'Nama Wali', s.Nama_Wali) + inp('Hubungan_Wali', 'Hubungan Wali', s.Hubungan_Wali) +
+              inp('Akta_Lahir', 'URL Akta Lahir', s.Akta_Lahir) + inp('Kartu_Keluarga', 'URL Kartu Keluarga', s.Kartu_Keluarga) +
+              inp('Foto', 'URL Foto', s.Foto) + inp('Biodata', 'Link Biodata (otomatis tombol Buka)', s.Biodata) +
+              '<div class="sm:col-span-2 grid grid-cols-2 gap-3 pt-2 border-t">' +
+                '<div><label class="text-[11px] font-semibold">Upload Foto</label><input id="upFoto" type="file" accept="image/*" class="text-xs w-full" /></div>' +
+                '<div><label class="text-[11px] font-semibold">Upload Akta</label><input id="upAkta" type="file" class="text-xs w-full" /></div>' +
+                '<div><label class="text-[11px] font-semibold">Upload KK</label><input id="upKK" type="file" class="text-xs w-full" /></div>' +
+                '<div><label class="text-[11px] font-semibold">Upload Biodata</label><input id="upBio" type="file" class="text-xs w-full" /></div>' +
               '</div>' +
             '</div>' +
-            '<div class="sticky bottom-0 bg-slate-50 border-t border-slate-200 px-6 py-3 flex items-center justify-between">' +
-              (isEdit ? '<button type="button" onclick="confirmDeleteStudent(' + idx + ')" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Hapus Data</button>' : '<div></div>') +
-              '<div class="flex gap-2">' +
-                '<button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white">Batal</button>' +
-                '<button type="submit" id="saveBtn" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#0F766E] text-white hover:bg-teal-800">Simpan Data</button>' +
-              '</div>' +
-            '</div></form></div>';
+            '<div class="px-6 py-3 bg-slate-50 border-t flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-lg bg-white">Batal</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#0F766E] text-white">Simpan</button></div>' +
+          '</form></div>';
     }
 
     function fileToB64(file) {
-      return new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res({ fileName: file.name, mimeType: file.type, base64: String(r.result).split(',')[1] });
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
+      return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res({ fileName: file.name, mimeType: file.type, base64: String(r.result).split(',')[1] }); r.onerror = rej; r.readAsDataURL(file); });
     }
 
     async function submitStudentForm(e, idx) {
       e.preventDefault();
       const form = new FormData(e.target);
-      const data = {};
-      COLUMNS.forEach(c => data[c] = String(form.get(c) || '').trim());
-      if (!data.Nama_Lengkap) { toast('Nama Lengkap wajib diisi.', 'error'); return; }
+      const data = {}; COLUMNS.forEach(c => data[c] = String(form.get(c) || '').trim());
+      if (!data.Nama_Lengkap) return toast('Nama Lengkap wajib diisi.', 'error');
       const isEdit = idx >= 0;
       if (isEdit) data._rowIndex = state.filtered[idx]._rowIndex;
-
       const uploads = [];
-      const pairs = [['upFoto','Foto'],['upAkta','Akta_Lahir'],['upKK','Kartu_Keluarga'],['upBio','Biodata']];
-      for (const [elId, field] of pairs) {
-        const file = document.getElementById(elId).files[0];
-        if (file) {
-          const b64 = await fileToB64(file);
-          b64.fieldName = field;
-          uploads.push(b64);
-        }
+      for (const [id, f] of [['upFoto','Foto'],['upAkta','Akta_Lahir'],['upKK','Kartu_Keluarga'],['upBio','Biodata']]) {
+        const file = document.getElementById(id).files[0];
+        if (file) { const b = await fileToB64(file); b.fieldName = f; uploads.push(b); }
       }
-
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
-      try {
-        if (state.apiUrl) {
-          const res = await fetch(state.apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: isEdit ? 'update' : 'create', rowIndex: data._rowIndex, data, uploads })
-          });
-          const json = await res.json();
-          if (json.status !== 'success') throw new Error(json.message);
-          closeModal();
-          await loadData();
-          toast(isEdit ? 'Data siswa diperbarui.' : 'Siswa baru berhasil ditambahkan.');
-        } else {
-          if (isEdit) {
-            const realIdx = state.students.findIndex(x => x === state.filtered[idx]);
-            if (realIdx >= 0) state.students[realIdx] = data;
-          } else {
-            data._rowIndex = state.students.length + 2;
-            state.students.unshift(data);
-          }
-          localStorage.setItem('sikl_local_students', JSON.stringify(state.students));
-          closeModal(); renderSidebar(); applyFilters();
-          toast('Tersimpan di browser lokal (API_URL belum diatur).', 'info');
-        }
-      } catch (err) {
-        toast('Gagal menyimpan: ' + err.message, 'error');
-        btn.disabled = false; btn.textContent = 'Simpan Data';
-      }
-    }
-
-    function confirmDeleteStudent(idx) {
-      const s = state.filtered[idx];
-      if (!s) return;
-      document.getElementById('modalRoot').innerHTML =
-        '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
-          '<div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-2xl" onclick="event.stopPropagation()">' +
-            '<h3 class="text-sm font-bold text-slate-900">Hapus Data Siswa?</h3>' +
-            '<p class="text-xs text-slate-600 mt-1.5">Data atas nama <strong>' + esc(s.Nama_Lengkap) + '</strong> akan dihapus permanen.</p>' +
-            '<div class="mt-4 flex justify-end gap-2">' +
-              '<button onclick="closeModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200">Batal</button>' +
-              '<button onclick="executeDelete(' + idx + ')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white">Ya, Hapus</button>' +
-            '</div></div></div>';
-    }
-
-    async function executeDelete(idx) {
-      const s = state.filtered[idx];
-      if (!s) return;
-      try {
-        if (state.apiUrl) {
-          const res = await fetch(state.apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'delete', rowIndex: s._rowIndex, nis: s.NIS })
-          });
-          const json = await res.json();
-          if (json.status !== 'success') throw new Error(json.message);
-          closeModal();
-          await loadData();
-        } else {
-          state.students = state.students.filter(x => x !== s);
-          localStorage.setItem('sikl_local_students', JSON.stringify(state.students));
-          closeModal(); renderSidebar(); applyFilters();
-        }
-        toast('Data siswa berhasil dihapus.');
-      } catch (err) {
-        toast('Gagal menghapus: ' + err.message, 'error');
-      }
-    }
-
-    function openConfigModal() {
-      document.getElementById('modalRoot').innerHTML =
-        '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
-          '<div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl" onclick="event.stopPropagation()">' +
-            '<h3 class="text-base font-bold text-[#0B2241]">Hubungkan Web App Apps Script</h3>' +
-            '<p class="text-xs text-slate-600 mt-1">Masukkan URL deployment Web App Google Apps Script Anda:</p>' +
-            '<input id="apiUrlInput" type="url" value="' + esc(state.apiUrl) + '" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full mt-3 px-3 py-2.5 text-xs font-mono border border-slate-300 rounded-lg" />' +
-            '<div class="mt-4 flex justify-end gap-2">' +
-              '<button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200">Tutup</button>' +
-              '<button onclick="saveApiUrl()" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#0B2241] text-white">Simpan &amp; Sinkron</button>' +
-            '</div></div></div>';
-    }
-
-    function saveApiUrl() {
-      const val = (document.getElementById('apiUrlInput').value || '').trim();
-      state.apiUrl = val;
-      if (val) localStorage.setItem('sikl_api_url', val);
-      else localStorage.removeItem('sikl_api_url');
-      closeModal();
-      loadData();
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: isEdit ? 'update' : 'create', rowIndex: data._rowIndex, data, uploads }) });
+      const json = await res.json();
+      if (json.status !== 'success') return toast(json.message || 'Gagal menyimpan', 'error');
+      closeModal(); await loadData(); toast('Data berhasil disimpan.');
     }
 
     function exportStudentXlsx(idx) {
-      const s = state.filtered[idx];
-      if (!s) return;
+      const s = state.filtered[idx]; if (!s) return;
       const wb = XLSX.utils.book_new();
-      const rows = [['PROFIL INDIVIDU SISWA - SIKL'], [], ['Kolom', 'Nilai'], ...COLUMNS.map(c => [c, s[c] || ''])];
-      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const ws = XLSX.utils.aoa_to_sheet([['PROFIL INDIVIDU SISWA - SIKL'], [], ['Kolom', 'Nilai'], ...COLUMNS.map(c => [c, s[c] || ''])]);
       ws['!cols'] = [{ wch: 24 }, { wch: 52 }];
       XLSX.utils.book_append_sheet(wb, ws, 'Profil_Siswa');
       XLSX.writeFile(wb, 'profil_' + (s.NIS || 'siswa') + '.xlsx');
     }
 
-    function exportStudentPdf(idx) {
-      const s = state.filtered[idx];
-      if (!s) return;
+    function previewStudentPdf(idx) {
+      const s = state.filtered[idx]; if (!s) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.setFillColor(11, 34, 65); doc.rect(0, 0, 210, 4.5, 'F');
+      doc.setFillColor(201, 162, 39); doc.rect(0, 4.5, 210, 1.4, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(11, 34, 65); doc.setFontSize(11);
       doc.text('KEDUTAAN BESAR REPUBLIK INDONESIA KUALA LUMPUR', 105, 16, { align: 'center' });
-      doc.setFontSize(14);
-      doc.text('SEKOLAH INDONESIA KUALA LUMPUR', 105, 22, { align: 'center' });
-      doc.line(15, 26, 195, 26);
-      doc.setFontSize(12);
-      doc.text('BIODATA PESERTA DIDIK (FORM F-01)', 105, 34, { align: 'center' });
+      doc.setFontSize(14); doc.text('SEKOLAH INDONESIA KUALA LUMPUR', 105, 22.5, { align: 'center' });
+      doc.setLineWidth(0.6); doc.line(14, 27, 196, 27);
+      doc.setFontSize(12); doc.text('BIODATA PESERTA DIDIK (FORM RESMI F-01)', 105, 35, { align: 'center' });
       const rows = COLUMNS.map((c, i) => [i + 1, c.replace(/_/g, ' '), s[c] || '-']);
-      doc.autoTable({ startY: 40, head: [['No', 'Uraian', 'Keterangan']], body: rows, theme: 'grid', headStyles: { fillColor: [11, 34, 65] }, styles: { fontSize: 8.5 } });
-      const fy = doc.lastAutoTable.finalY + 12;
-      doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-      doc.text('Kuala Lumpur, ' + new Date().toLocaleDateString('id-ID'), 135, fy);
-      doc.text('Kepala Sekolah Indonesia Kuala Lumpur,', 135, fy + 6);
-      doc.text('_______________________', 135, fy + 26);
-      doc.save('biodata_' + (s.NIS || 'siswa') + '.pdf');
+      doc.autoTable({ startY: 41, head: [['No', 'Uraian', 'Keterangan']], body: rows, theme: 'grid', headStyles: { fillColor: [11, 34, 65] }, alternateRowStyles: { fillColor: [248, 250, 252] }, styles: { fontSize: 8.5 } });
+      openPdfPreviewModal('Pratinjau Biodata — ' + s.Nama_Lengkap, 'biodata_' + (s.NIS || 'siswa') + '.pdf', doc);
     }
 
     function openClassExportModal() {
       const options = '<option value="__ALL__">Semua Kelas (' + state.students.length + ' Siswa)</option>' +
-        state.referensi.Kelas.map(k => {
-          const n = state.students.filter(s => s.Kelas === k).length;
-          return '<option value="' + esc(k) + '">' + esc(k) + ' (' + n + ' Siswa)</option>';
-        }).join('');
+        state.referensi.Kelas.map(k => '<option value="' + esc(k) + '">Kelas ' + esc(k) + ' (' + state.students.filter(s => s.Kelas === k).length + ' Siswa)</option>').join('');
       document.getElementById('modalRoot').innerHTML =
         '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
           '<div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl" onclick="event.stopPropagation()">' +
             '<h3 class="text-base font-bold text-[#0B2241]">Unduh Rekapitulasi Per Kelas</h3>' +
-            '<label class="block text-xs font-semibold text-slate-700 mt-3 mb-1">Pilih Kelas:</label>' +
-            '<select id="expKelasSel" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-lg">' + options + '</select>' +
+            '<select id="expKelasSel" class="w-full mt-3 px-3 py-2.5 text-xs border border-slate-300 rounded-lg">' + options + '</select>' +
             '<div class="mt-4 grid grid-cols-2 gap-2">' +
-              '<button onclick="runClassXlsx()" class="py-2.5 px-3 rounded-lg bg-emerald-600 text-white text-xs font-bold">Unduh Excel (.xlsx)</button>' +
-              '<button onclick="runClassPdf()" class="py-2.5 px-3 rounded-lg bg-[#0B2241] text-white text-xs font-bold">Unduh PDF Landscape</button>' +
+              '<button onclick="runClassXlsx()" class="py-2.5 px-3 rounded-lg bg-[#0F766E] text-white text-xs font-bold">Unduh Excel (.xlsx)</button>' +
+              '<button onclick="runClassPdfPreview()" class="py-2.5 px-3 rounded-lg bg-[#0B2241] text-white text-xs font-bold">Preview PDF Rekap</button>' +
             '</div></div></div>';
     }
 
@@ -782,32 +545,51 @@
       const rows = k === '__ALL__' ? state.students : state.students.filter(s => s.Kelas === k);
       return { label: k === '__ALL__' ? 'Semua_Kelas' : k, rows };
     }
-
     function runClassXlsx() {
       const { label, rows } = getExpRows();
       const wb = XLSX.utils.book_new();
-      const aoa = [['REKAPITULASI SISWA - ' + label], [], ['No', ...COLUMNS], ...rows.map((s, i) => [i + 1, ...COLUMNS.map(c => s[c] || '')])];
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const ws = XLSX.utils.aoa_to_sheet([['REKAPITULASI SISWA - ' + label], [], ['No', ...COLUMNS], ...rows.map((s, i) => [i + 1, ...COLUMNS.map(c => s[c] || '')])]);
       XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
       XLSX.writeFile(wb, 'rekap_' + label.replace(/\s+/g, '_') + '.xlsx');
     }
-
-    function runClassPdf() {
+    function runClassPdfPreview() {
       const { label, rows } = getExpRows();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      doc.setFillColor(11, 34, 65); doc.rect(0, 0, 297, 4, 'F');
+      doc.setFillColor(201, 162, 39); doc.rect(0, 4, 297, 1.2, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(11, 34, 65);
+      doc.text('DAFTAR SISWA & REKAPITULASI - ' + label.toUpperCase(), 148, 15, { align: 'center' });
       const l = rows.filter(x => String(x.JK).toLowerCase().startsWith('l')).length;
       const p = rows.filter(x => String(x.JK).toLowerCase().startsWith('p')).length;
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-      doc.text('DAFTAR SISWA & REKAPITULASI - ' + label.toUpperCase(), 148, 15, { align: 'center' });
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-      doc.text('Sekolah Indonesia Kuala Lumpur | Jumlah: ' + rows.length + ' (L: ' + l + ', P: ' + p + ')', 148, 21, { align: 'center' });
+      doc.text('Sekolah Indonesia Kuala Lumpur | Total: ' + rows.length + ' (L: ' + l + ', P: ' + p + ')', 148, 21, { align: 'center' });
       const body = rows.map((s, i) => [i+1, s.NIS||'-', s.NISN||'-', s.Nama_Lengkap||'-', String(s.JK||'').startsWith('L')?'L':'P', (s.Tmp_Lahir||'-') + ', ' + fmtDate(s.Tgl_Lahir), s.Kelas||'-', s.Nama_Ayah||'-', s.Nama_Ibu||'-', s.Status||'-']);
-      doc.autoTable({ startY: 26, head: [['No','NIS','NISN','Nama Lengkap','JK','Tmp & Tgl Lahir','Kelas','Nama Ayah','Nama Ibu','Status']], body, theme: 'grid', headStyles: { fillColor: [11, 34, 65] }, styles: { fontSize: 7.5 } });
-      const fy = doc.lastAutoTable.finalY + 10;
-      doc.text('Wali Kelas,', 220, fy); doc.text('_______________________', 220, fy + 20);
-      doc.save('daftar_siswa_' + label.replace(/\s+/g, '_') + '.pdf');
+      doc.autoTable({ startY: 26, head: [['No','NIS','NISN','Nama Lengkap','JK','Tmp & Tgl Lahir','Kelas','Nama Ayah','Nama Ibu','Status']], body, theme: 'grid', headStyles: { fillColor: [11, 34, 65] }, alternateRowStyles: { fillColor: [248, 250, 252] }, styles: { fontSize: 7.5 } });
+      openPdfPreviewModal('Pratinjau Daftar Siswa — ' + label, 'daftar_siswa_' + label.replace(/\s+/g, '_') + '.pdf', doc);
     }
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL + '?action=getAll&t=' + Date.now());
+        const json = await res.json();
+        if (json.status === 'success') {
+          state.students = Array.isArray(json.data) ? json.data : [];
+          if (json.referensi) state.referensi = Object.assign({}, DEFAULT_REF, json.referensi);
+          renderSidebar();
+          applyFilters();
+        }
+      } catch (err) {
+        toast('Gagal memuat data dari Apps Script.', 'error');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (state.openDropdown && !e.target.closest('#msKelasWrap, #msKategoriWrap, #msSekolahWrap')) {
+        state.openDropdown = null;
+        renderSidebar();
+      }
+    });
 
     lucide.createIcons();
     renderSidebar();
