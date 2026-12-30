@@ -91,8 +91,8 @@
   <main class="w-[94%] sm:w-[90%] mx-auto py-5 flex-1 flex flex-col lg:flex-row gap-5 items-start">
     <!-- TINTED TOGGLEABLE SIDEBAR -->
     <aside id="filterSidebar" class="w-full lg:w-[278px] shrink-0">
-      <div class="bg-[#E8F0F7] border border-slate-300 rounded-xl overflow-hidden lg:sticky lg:top-[138px]">
-        <div class="bg-[#0B2241] text-white px-4 py-3 flex items-center justify-between">
+      <div class="bg-[#E8F0F7] border border-slate-300 rounded-xl lg:sticky lg:top-[138px]">
+        <div class="bg-[#0B2241] text-white px-4 py-3 flex items-center justify-between rounded-t-[11px]">
           <h2 class="text-xs font-bold uppercase tracking-wide flex items-center gap-1.5">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-teal-300"></i> Filter Data Siswa
           </h2>
@@ -225,19 +225,19 @@
       const isOpen = state.openDropdown === key;
       const summary = sel.length === 0 ? placeholder : (sel.length === 1 ? sel[0] : (sel.length + ' dipilih'));
       document.getElementById(wrapId).innerHTML =
-        '<div class="relative">' +
+        '<div class="relative" onclick="event.stopPropagation()">' +
           '<div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-[#0B2241]">' + label + '</span>' +
-          (sel.length ? '<button type="button" onclick="clearMulti(\'' + key + '\')" class="text-[11px] font-semibold text-teal-700 hover:underline">Hapus</button>' : '') + '</div>' +
-          '<button type="button" onclick="toggleDropdown(\'' + key + '\')" class="w-full px-3 py-2 text-xs bg-white border ' + (sel.length ? 'border-[#0F766E]' : 'border-slate-300') + ' rounded-lg flex items-center justify-between gap-2 text-left">' +
+          (sel.length ? '<button type="button" onclick="event.stopPropagation();clearMulti(\'' + key + '\')" class="text-[11px] font-semibold text-teal-700 hover:underline">Hapus (' + sel.length + ')</button>' : '') + '</div>' +
+          '<button type="button" onclick="event.stopPropagation();toggleDropdown(\'' + key + '\')" class="w-full px-3 py-2 text-xs bg-white border ' + (isOpen ? 'border-[#0B2241] ring-2 ring-[#0B2241]/15' : (sel.length ? 'border-[#0F766E]' : 'border-slate-300')) + ' rounded-lg flex items-center justify-between gap-2 text-left">' +
             '<span class="truncate ' + (sel.length ? 'font-semibold text-slate-900' : 'text-slate-500') + '">' + esc(summary) + '</span>' +
-            '<i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>' +
+            '<i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform ' + (isOpen ? 'rotate-180' : '') + '"></i>' +
           '</button>' +
-          (isOpen ? '<div class="absolute left-0 right-0 mt-1 z-30 bg-white border border-slate-300 rounded-xl shadow-xl p-1.5 max-h-52 overflow-y-auto space-y-0.5">' +
+          (isOpen ? '<div onclick="event.stopPropagation()" class="absolute left-0 right-0 mt-1.5 z-50 bg-white border border-slate-300 rounded-xl shadow-xl p-1.5 max-h-56 overflow-y-auto space-y-0.5">' +
             options.map(opt => {
               const checked = sel.includes(opt) ? 'checked' : '';
-              return '<label class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-slate-100 text-xs cursor-pointer"><input type="checkbox" ' + checked + ' onchange="toggleMultiItem(\'' + key + '\', \'' + esc(opt) + '\')" class="rounded border-slate-300 text-[#0F766E]" /><span class="truncate">' + esc(opt) + '</span></label>';
+              return '<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 text-xs cursor-pointer"><input type="checkbox" ' + checked + ' onchange="toggleMultiItem(\'' + key + '\', \'' + esc(opt) + '\')" class="rounded border-slate-300 text-[#0F766E]" /><span class="truncate">' + esc(opt) + '</span></label>';
             }).join('') +
-            '<div class="pt-1.5 mt-1 border-t border-slate-100 flex justify-between px-1"><button type="button" onclick="selectAllMulti(\'' + key + '\')" class="text-[11px] font-semibold text-[#0B2241]">Pilih Semua</button><button type="button" onclick="toggleDropdown(null)" class="text-[11px] font-semibold text-teal-700">Selesai</button></div>' +
+            '<div class="pt-1.5 mt-1 border-t border-slate-100 flex justify-between px-1.5 pb-0.5"><button type="button" onclick="event.stopPropagation();selectAllMulti(\'' + key + '\')" class="text-[11px] font-semibold text-[#0B2241] hover:underline">Pilih Semua</button><button type="button" onclick="event.stopPropagation();toggleDropdown(null)" class="px-2.5 py-0.5 rounded bg-[#0B2241] text-white text-[11px] font-semibold">Selesai</button></div>' +
           '</div>' : '') +
         '</div>';
     }
@@ -245,7 +245,6 @@
     function toggleDropdown(key) {
       state.openDropdown = state.openDropdown === key ? null : key;
       renderSidebar();
-      lucide.createIcons();
     }
     function toggleMultiItem(key, val) {
       const idx = state[key].indexOf(val);
@@ -335,8 +334,8 @@
       const bgHex = pickBg(s.Nama_Lengkap);
 
       return '<article class="bg-white border-[1.5px] border-slate-300 rounded-xl overflow-hidden shadow-sm hover:border-[#0B2241]/55 hover:shadow-md transition flex flex-col">' +
-        '<button type="button" onclick="openPhotoModal(' + idx + ')" class="relative w-full h-[164px] bg-slate-100 overflow-hidden block">' +
-          (photo ? '<img src="' + esc(photo) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
+        '<button type="button" onclick="openPhotoModal(' + idx + ')" class="relative w-full h-[196px] bg-slate-100 border-b border-slate-200 overflow-hidden flex items-center justify-center">' +
+          (photo ? '<img src="' + esc(photo) + '" referrerpolicy="no-referrer" class="w-full h-full object-contain object-center p-1.5" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' : '') +
           '<div class="w-full h-full items-center justify-center text-white font-bold text-5xl tracking-wider" style="background:' + bgHex + ';display:' + (photo ? 'none' : 'flex') + '">' + esc(initials(s.Nama_Lengkap)) + '</div>' +
           '<span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/95 shadow-sm border ' + (isAktif ? 'text-emerald-700 border-emerald-200' : 'text-amber-700 border-amber-200') + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
         '</button>' +
@@ -426,8 +425,8 @@
         '<div class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeModal()">' +
           '<div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl" onclick="event.stopPropagation()">' +
             '<div class="flex justify-between items-center mb-3"><h3 class="text-sm font-bold text-[#0B2241]">Detail Foto &amp; Profil Siswa</h3><button onclick="closeModal()" class="text-xl text-slate-400">&times;</button></div>' +
-            '<div class="w-60 aspect-[3/4] mx-auto rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">' +
-              (photo ? '<img src="' + esc(photo) + '" class="w-full h-full object-cover" referrerpolicy="no-referrer" />' : '<span class="text-4xl font-bold text-slate-400">' + esc(initials(s.Nama_Lengkap)) + '</span>') +
+            '<div class="w-60 aspect-[3/4] mx-auto rounded-xl overflow-hidden bg-slate-50 border border-slate-200 flex items-center justify-center">' +
+              (photo ? '<img src="' + esc(photo) + '" class="w-full h-full object-contain object-center" referrerpolicy="no-referrer" />' : '<span class="text-4xl font-bold text-slate-400">' + esc(initials(s.Nama_Lengkap)) + '</span>') +
             '</div>' +
             '<div class="text-center mt-4"><h4 class="text-lg font-bold">' + esc(s.Nama_Lengkap) + '</h4><p class="text-xs text-slate-600">Kelas ' + esc(s.Kelas || '-') + ' | Sekolah Indonesia Kuala Lumpur</p><p class="text-[11px] font-mono text-slate-500 mt-1">NIS: ' + esc(s.NIS || '-') + ' &middot; NISN: ' + esc(s.NISN || '-') + '</p></div>' +
             '<div class="flex justify-center gap-2 mt-4"><button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100">Tutup</button><button onclick="openDetailModal(' + idx + ')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white">Detail Lengkap</button></div>' +
@@ -595,7 +594,13 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (state.openDropdown && !e.target.closest('#msKelasWrap, #msKategoriWrap, #msSekolahWrap')) {
+      if (!state.openDropdown) return;
+      if (!e.target || !e.target.isConnected || e.target.closest('#msKelasWrap, #msKategoriWrap, #msSekolahWrap')) return;
+      state.openDropdown = null;
+      renderSidebar();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.openDropdown) {
         state.openDropdown = null;
         renderSidebar();
       }
