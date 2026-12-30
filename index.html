@@ -213,30 +213,97 @@
     function hasValLink(v) {
       return Boolean(safeUrl(v));
     }
-    function loadImgData(src) {
-      if (!src) return Promise.resolve(null);
-      if (src.startsWith('data:image/')) return Promise.resolve(src);
+    function extractDriveId(u) {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      const m = s.match(/\/file\/d\/([a-zA-Z0-9_-]{15,})/) || s.match(/\/d\/([a-zA-Z0-9_-]{15,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+      return m ? m[1] : '';
+    }
+    function normalizeImgToJpeg(img) {
+      try {
+        const w = img.naturalWidth || img.width || 300;
+        const h = img.naturalHeight || img.height || 400;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        if (!ctx) return null;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        return { dataUrl: c.toDataURL('image/jpeg', 0.92), width: w, height: h };
+      } catch (e) { return null; }
+    }
+    function loadImgEl(src, useCors, ms) {
       return new Promise((resolve) => {
         let done = false;
-        const finish = (val) => { if (!done) { done = true; resolve(val); } };
-        const timer = setTimeout(() => finish(null), 2500);
+        const finish = (val) => { if (!done) { done = true; clearTimeout(timer); resolve(val); } };
+        const timer = setTimeout(() => finish(null), ms || 4000);
         const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          clearTimeout(timer);
-          try {
-            const c = document.createElement('canvas');
-            c.width = img.naturalWidth || 300;
-            c.height = img.naturalHeight || 400;
-            const ctx = c.getContext('2d');
-            if (!ctx) return finish(null);
-            ctx.drawImage(img, 0, 0);
-            finish(c.toDataURL('image/jpeg', 0.9));
-          } catch (e) { finish(null); }
-        };
-        img.onerror = () => { clearTimeout(timer); finish(null); };
+        if (useCors) img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => finish(normalizeImgToJpeg(img));
+        img.onerror = () => finish(null);
         img.src = src;
       });
+    }
+    async function fetchImgBlob(url, ms) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms || 4500);
+      try {
+        const res = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        if (!blob.type.startsWith('image/')) return null;
+        const objUrl = URL.createObjectURL(blob);
+        try { return await loadImgEl(objUrl, false, 3000); }
+        finally { URL.revokeObjectURL(objUrl); }
+      } catch (e) { return null; }
+      finally { clearTimeout(timer); }
+    }
+    async function loadImgData(rawSrc) {
+      const src = String(rawSrc || '').trim();
+      if (!src) return null;
+      if (src.startsWith('data:image/')) return await loadImgEl(src, false, 3000);
+      const id = extractDriveId(src);
+      if (id) {
+        const urls = [
+          'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w600',
+          'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w600',
+          'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=view'
+        ];
+        for (const u of urls) {
+          const b = await fetchImgBlob(u, 4500);
+          if (b) return b;
+          const el = await loadImgEl(u, true, 3500);
+          if (el) return el;
+        }
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const sep = API_URL.indexOf('?') >= 0 ? '&' : '?';
+          const res = await fetch(API_URL + sep + 'action=getPhoto&id=' + encodeURIComponent(id), { signal: ctrl.signal });
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.status === 'success' && typeof j.dataUrl === 'string' && j.dataUrl.startsWith('data:image/')) {
+              return await loadImgEl(j.dataUrl, false, 3000);
+            }
+          }
+        } catch (e) {}
+        finally { clearTimeout(timer); }
+        return null;
+      }
+      const direct = await fetchImgBlob(src, 4500);
+      if (direct) return direct;
+      return await loadImgEl(safeUrl(src), true, 4000);
+    }
+    function addContainedImg(doc, img, boxX, boxY, boxW, boxH) {
+      const ir = img.width / img.height;
+      const br = boxW / boxH;
+      let dw = boxW, dh = boxH;
+      if (ir > br) { dh = boxW / ir; } else { dw = boxH * ir; }
+      const dx = boxX + (boxW - dw) / 2;
+      const dy = boxY + (boxH - dh) / 2;
+      doc.addImage(img.dataUrl, 'JPEG', dx, dy, dw, dh);
     }
     function toast(msg, type) {
       const el = document.createElement('div');
@@ -376,11 +443,11 @@
           (s.Kelas ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0B2241]/90 text-white text-[10.5px] font-bold shadow-sm whitespace-nowrap">' + esc(s.Kelas) + '</span>' : '') +
           '<span class="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/95 shadow-sm border whitespace-nowrap ' + (isAktif ? 'text-emerald-700 border-emerald-200' : 'text-amber-700 border-amber-200') + '"><span class="w-1.5 h-1.5 rounded-full ' + (isAktif ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(s.Status || '-') + '</span>' +
         '</button>' +
-        '<div class="p-3 flex flex-col flex-1 gap-1.5">' +
-          '<h3 class="text-[13.5px] font-bold text-slate-900 truncate leading-snug" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
-          '<p class="text-[11px] text-slate-600 truncate">' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</p>' +
-          '<p class="text-[11px] font-mono text-slate-700 truncate tabular-nums">' + esc(s.NIS || '-') + '<span class="mx-1.5 text-slate-300 font-sans">|</span>' + esc(s.NISN || '-') + '</p>' +
-          '<p class="text-[10.5px] font-mono text-slate-500 truncate tabular-nums">' + esc(s.NIK || '-') + '</p>' +
+        '<div class="p-3 flex flex-col flex-1 gap-1">' +
+          '<h3 class="text-[13.5px] font-bold text-slate-900 text-center truncate leading-snug" title="' + esc(s.Nama_Lengkap) + '">' + esc(s.Nama_Lengkap || '-') + '</h3>' +
+          '<p class="text-[11px] text-slate-600 truncate leading-snug"><span class="font-semibold text-slate-700">TTL :</span> ' + esc(s.Tmp_Lahir || '-') + ', ' + esc(fmtDate(s.Tgl_Lahir)) + '</p>' +
+          '<p class="text-[10.5px] font-mono text-slate-700 truncate tabular-nums leading-snug"><span class="font-sans font-semibold text-slate-600">NIS:</span> ' + esc(s.NIS || '-') + '<span class="mx-1 text-slate-300 font-sans">|</span><span class="font-sans font-semibold text-slate-600">NISN:</span> ' + esc(s.NISN || '-') + '</p>' +
+          '<p class="text-[10.5px] font-mono text-slate-600 truncate tabular-nums leading-snug"><span class="font-sans font-semibold text-slate-600">NIK:</span> ' + esc(s.NIK || '-') + '</p>' +
           '<div class="flex items-center gap-1.5 pt-2 mt-auto border-t border-slate-200/80">' +
             (akta ? '<a href="' + esc(akta) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-semibold whitespace-nowrap">Akta</a>' : '<span class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 text-[10.5px] whitespace-nowrap">Akta</span>') +
             (kk ? '<a href="' + esc(kk) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-semibold whitespace-nowrap">KK</a>' : '<span class="flex-1 inline-flex items-center justify-center py-1 px-1.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 text-[10.5px] whitespace-nowrap">KK</span>') +
@@ -607,11 +674,12 @@
       doc.text(s.NISN || '-', marginX + 78, cardY + 30.8);
       doc.text(fmtDateIndo(s.Tgl_Diterima, true), marginX + 114, cardY + 30.8);
 
-      const photoData = s.Foto ? await loadImgData(driveThumb(s.Foto)) : null;
+      const photoData = s.Foto ? await loadImgData(s.Foto) : null;
       doc.setFillColor(255, 255, 255); doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.4);
       doc.rect(photoX - 1, photoY - 1, photoW + 2, photoH + 2, 'FD');
       if (photoData) {
-        doc.addImage(photoData, 'JPEG', photoX, photoY, photoW, photoH);
+        doc.setFillColor(255, 255, 255); doc.rect(photoX, photoY, photoW, photoH, 'F');
+        addContainedImg(doc, photoData, photoX, photoY, photoW, photoH);
       } else {
         doc.setFillColor(248, 250, 252); doc.rect(photoX, photoY, photoW, photoH, 'F');
         doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139);
