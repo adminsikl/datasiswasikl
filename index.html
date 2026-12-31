@@ -68,19 +68,28 @@
   <!-- SEARCH BAR + TOGGLE FILTER + VIEW SWITCHER -->
   <div class="bg-white border-b border-slate-200 sticky top-16 z-20">
     <div class="w-[94%] sm:w-[90%] mx-auto py-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-      <button id="toggleFilterBtn" onclick="toggleSidebar()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 bg-[#E8F0F7] hover:bg-[#DCE7F2] text-[#0B2241] text-xs font-bold whitespace-nowrap shrink-0">
-        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
-        <span>Sembunyikan Filter</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="toggleFilterBtn" onclick="toggleSidebar()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 bg-[#E8F0F7] hover:bg-[#DCE7F2] text-[#0B2241] text-xs font-bold whitespace-nowrap shrink-0">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+          <span>Sembunyikan Filter</span>
+        </button>
+        <button id="resetFilterBtn" onclick="resetFilters()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold whitespace-nowrap shrink-0">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset</span>
+        </button>
+      </div>
       <div class="relative flex-1 min-w-0">
         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
         <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Cari Nama, NIS, NISN, NIK, Tempat Lahir, atau Kelas Siswa..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B2241]/15 focus:border-[#0B2241]" />
       </div>
-      <div class="inline-flex items-center p-1 bg-slate-100 rounded-lg border border-slate-300 self-end sm:self-auto shrink-0">
-        <button id="btnViewCard" onclick="setView('card')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
+      <div class="inline-flex items-center gap-1.5 self-end sm:self-auto shrink-0 flex-wrap">
+        <button id="btnViewCard" onclick="setView('card')" class="px-3 py-2 text-xs font-semibold rounded-lg border bg-teal-100 border-teal-400 text-teal-900 shadow-xs ring-1 ring-teal-300/60 inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Tampilan Kartu
         </button>
-        <button id="btnViewTable" onclick="setView('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap">
+        <button id="btnViewDashboard" onclick="setView('dashboard')" class="px-3 py-2 text-xs font-semibold rounded-lg border bg-sky-50/70 border-sky-200/80 text-sky-800 hover:bg-sky-100/70 inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Dashboard
+        </button>
+        <button id="btnViewTable" onclick="setView('table')" class="px-3 py-2 text-xs font-semibold rounded-lg border bg-indigo-50/70 border-indigo-200/80 text-indigo-800 hover:bg-indigo-100/70 inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="table" class="w-3.5 h-3.5"></i> Tampilan Tabel
         </button>
       </div>
@@ -96,7 +105,6 @@
           <h2 class="text-xs font-bold uppercase tracking-wide flex items-center gap-1.5">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-teal-300"></i> Filter Data Siswa
           </h2>
-          <button onclick="resetFilters()" class="text-xs font-semibold text-amber-300 hover:underline">Reset</button>
         </div>
         <div class="p-4 space-y-4">
           <div id="msKelasWrap"></div>
@@ -401,6 +409,13 @@
         if (state.selectedSekolah.length && !state.selectedSekolah.includes(s.Sekolah_Sebelumnya)) return false;
         return true;
       });
+      const hasActive = Boolean(q || state.selectedKelas.length || state.selectedStatus.length || state.selectedKategori.length || state.selectedJk.length || state.selectedSekolah.length);
+      const rBtn = document.getElementById('resetFilterBtn');
+      if (rBtn) {
+        rBtn.className = hasActive
+          ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold whitespace-nowrap shrink-0'
+          : 'inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold whitespace-nowrap shrink-0';
+      }
       document.getElementById('totalBadge').querySelector('span').textContent = state.students.length + ' Siswa Terdaftar';
       document.getElementById('resultInfo').textContent = 'Menampilkan ' + state.filtered.length + ' dari ' + state.students.length + ' data siswa';
       renderContent();
@@ -409,10 +424,114 @@
     function setView(v) {
       state.view = v;
       const bCard = document.getElementById('btnViewCard');
+      const bDash = document.getElementById('btnViewDashboard');
       const bTable = document.getElementById('btnViewTable');
-      bCard.className = v === 'card' ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap' : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 inline-flex items-center gap-1.5 whitespace-nowrap';
-      bTable.className = v === 'table' ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#0B2241] shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap' : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 inline-flex items-center gap-1.5 whitespace-nowrap';
+      bCard.className = v === 'card'
+        ? 'px-3 py-2 text-xs font-semibold rounded-lg border bg-teal-100 border-teal-400 text-teal-900 shadow-xs ring-1 ring-teal-300/60 inline-flex items-center gap-1.5 whitespace-nowrap'
+        : 'px-3 py-2 text-xs font-semibold rounded-lg border bg-teal-50/70 border-teal-200/80 text-teal-800 hover:bg-teal-100/70 inline-flex items-center gap-1.5 whitespace-nowrap';
+      bDash.className = v === 'dashboard'
+        ? 'px-3 py-2 text-xs font-semibold rounded-lg border bg-sky-100 border-sky-400 text-sky-900 shadow-xs ring-1 ring-sky-300/60 inline-flex items-center gap-1.5 whitespace-nowrap'
+        : 'px-3 py-2 text-xs font-semibold rounded-lg border bg-sky-50/70 border-sky-200/80 text-sky-800 hover:bg-sky-100/70 inline-flex items-center gap-1.5 whitespace-nowrap';
+      bTable.className = v === 'table'
+        ? 'px-3 py-2 text-xs font-semibold rounded-lg border bg-indigo-100 border-indigo-400 text-indigo-900 shadow-xs ring-1 ring-indigo-300/60 inline-flex items-center gap-1.5 whitespace-nowrap'
+        : 'px-3 py-2 text-xs font-semibold rounded-lg border bg-indigo-50/70 border-indigo-200/80 text-indigo-800 hover:bg-indigo-100/70 inline-flex items-center gap-1.5 whitespace-nowrap';
       renderContent();
+    }
+
+    function filterByKelas(k) { state.selectedKelas = [k]; setView('card'); renderSidebar(); applyFilters(); }
+    function filterByKategori(k) { state.selectedKategori = [k]; setView('card'); renderSidebar(); applyFilters(); }
+    function filterBySekolah(k) { state.selectedSekolah = [k]; setView('card'); renderSidebar(); applyFilters(); }
+    function validId(v) { const s = String(v || '').trim(); return s !== '' && s !== '-' && /[0-9]/.test(s); }
+    function pctStr(a, b) { return b > 0 ? Math.round((a / b) * 100) + '%' : '0%'; }
+    function pctNum(a, b) { return b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0; }
+
+    function renderDashboard(rows) {
+      const total = rows.length;
+      let l = 0, p = 0, aktif = 0, mutasi = 0, nisn = 0, nik = 0, akta = 0, kk = 0, foto = 0, bio = 0;
+      let expPend = 0, baru = 0, pindah = 0;
+      const kMap = new Map(); state.referensi.Kelas.forEach(k => kMap.set(k, { total: 0, l: 0, p: 0 }));
+      const catMap = new Map(); state.referensi.Kategori.forEach(c => catMap.set(c, 0));
+      const sekMap = new Map(); state.referensi.Sekolah_Sebelumnya.forEach(s => sekMap.set(s, 0));
+      rows.forEach(s => {
+        const jk = String(s.JK || '').toLowerCase();
+        const isL = jk.startsWith('l'), isP = jk.startsWith('p');
+        if (isL) l++; else if (isP) p++;
+        const st = String(s.Status || '').toLowerCase();
+        if (st === 'aktif') aktif++; else if (st === 'mutasi') mutasi++;
+        if (validId(s.NISN)) nisn++;
+        if (validId(s.NIK)) nik++;
+        if (hasValLink(s.Akta_Lahir)) akta++;
+        if (hasValLink(s.Kartu_Keluarga)) kk++;
+        if (String(s.Foto || '').trim()) foto++;
+        if (hasValLink(s.Biodata)) bio++;
+        const pend = String(s.Pendaftaran || '').trim().toLowerCase();
+        if (pend === 'baru' || pend === 'pindahan') { expPend++; if (pend === 'baru') baru++; else pindah++; }
+        const kkName = String(s.Kelas || '').trim() || 'Belum Diisi';
+        const ke = kMap.get(kkName) || { total: 0, l: 0, p: 0 };
+        ke.total++; if (isL) ke.l++; else if (isP) ke.p++; kMap.set(kkName, ke);
+        const cn = String(s.Kategori || '').trim() || 'Belum Diisi';
+        catMap.set(cn, (catMap.get(cn) || 0) + 1);
+        const sn = String(s.Sekolah_Sebelumnya || '').trim() || 'Belum Diisi';
+        sekMap.set(sn, (sekMap.get(sn) || 0) + 1);
+      });
+      const useExp = expPend > 0;
+      if (!useExp) {
+        rows.forEach(s => {
+          const a = String(s.Sekolah_Sebelumnya || '').trim().toLowerCase();
+          if (a.includes('tk sikl') || a.includes('sd sikl') || a.includes('smp sikl')) baru++;
+          else if (a) pindah++;
+        });
+      }
+      const kRows = Array.from(kMap.entries()).map(([kelas, d]) => Object.assign({ kelas }, d));
+      const activeK = kRows.filter(x => x.total > 0).length;
+      const maxK = Math.max(1, ...kRows.map(x => x.total));
+      const catRows = Array.from(catMap.entries()).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      const maxCat = Math.max(1, ...catRows.map(x => x[1]));
+      const sekRows = Array.from(sekMap.entries()).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      const maxSek = Math.max(1, ...sekRows.map(x => x[1]));
+      const docs = [
+        ['Akta Lahir', akta, 'bg-emerald-500'],
+        ['Kartu Keluarga', kk, 'bg-teal-500'],
+        ['Pas Foto', foto, 'bg-sky-500'],
+        ['Biodata', bio, 'bg-indigo-500']
+      ];
+
+      return '<div class="space-y-4">' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">' +
+          '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 shadow-xs"><p class="text-[11px] font-bold uppercase text-slate-500">Total Siswa</p><p class="text-2xl font-extrabold text-[#0B2241] mt-2 tabular-nums">' + total + '</p><p class="text-[11px] text-slate-600 mt-1 tabular-nums">Aktif: <strong class="text-emerald-700">' + aktif + '</strong> | Mutasi: <strong class="text-amber-700">' + mutasi + '</strong></p><p class="text-[10.5px] text-slate-500 mt-0.5">' + activeK + ' kelas aktif</p></div>' +
+          '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 shadow-xs"><p class="text-[11px] font-bold uppercase text-slate-500">Jenis Kelamin</p><div class="flex items-baseline gap-2.5 mt-2 tabular-nums"><span class="text-xl font-extrabold text-sky-700">' + l + ' <small class="text-[11px] font-semibold text-slate-500">L</small></span><span class="text-slate-300">/</span><span class="text-xl font-extrabold text-rose-600">' + p + ' <small class="text-[11px] font-semibold text-slate-500">P</small></span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex mt-2.5"><div class="bg-sky-500 h-full" style="width:' + pctNum(l, total) + '%"></div><div class="bg-rose-400 h-full" style="width:' + pctNum(p, total) + '%"></div></div><p class="text-[10.5px] text-slate-500 mt-1">L: ' + pctStr(l, total) + ' · P: ' + pctStr(p, total) + '</p></div>' +
+          '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 shadow-xs"><p class="text-[11px] font-bold uppercase text-slate-500">Punya NISN</p><p class="text-2xl font-extrabold text-teal-800 mt-2 tabular-nums">' + nisn + ' <span class="text-xs font-bold text-teal-600">(' + pctStr(nisn, total) + ')</span></p><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mt-2"><div class="bg-teal-500 h-full" style="width:' + pctNum(nisn, total) + '%"></div></div><p class="text-[10.5px] text-slate-500 mt-1">Belum ada: <strong>' + (total - nisn) + '</strong></p></div>' +
+          '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 shadow-xs"><p class="text-[11px] font-bold uppercase text-slate-500">Punya NIK</p><p class="text-2xl font-extrabold text-indigo-800 mt-2 tabular-nums">' + nik + ' <span class="text-xs font-bold text-indigo-600">(' + pctStr(nik, total) + ')</span></p><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mt-2"><div class="bg-indigo-500 h-full" style="width:' + pctNum(nik, total) + '%"></div></div><p class="text-[10.5px] text-slate-500 mt-1">Belum ada: <strong>' + (total - nik) + '</strong></p></div>' +
+          '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 shadow-xs"><p class="text-[11px] font-bold uppercase text-slate-500">' + (useExp ? 'Baru & Pindahan' : 'Internal & Asal Luar') + '</p><div class="flex items-baseline gap-2 mt-2 tabular-nums"><span class="text-xl font-extrabold text-emerald-700">' + baru + ' <small class="text-[10px] text-slate-500">' + (useExp ? 'Baru' : 'Internal') + '</small></span><span class="text-slate-300">/</span><span class="text-xl font-extrabold text-amber-700">' + pindah + ' <small class="text-[10px] text-slate-500">' + (useExp ? 'Pindah' : 'Luar') + '</small></span></div><p class="text-[10px] text-slate-500 mt-2 leading-snug">' + (useExp ? 'Berdasarkan kolom Pendaftaran' : 'Estimasi dari Sekolah Sebelumnya') + '</p></div>' +
+        '</div>' +
+        '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-3.5"><h3 class="text-sm font-bold text-[#0B2241]">Total Siswa Per Kelas (' + activeK + ' dari ' + kRows.length + ' Kelas Terisi)</h3><div class="flex items-center gap-3 text-[11px] text-slate-600"><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500"></span>L</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-400"></span>P</span></div></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">' +
+            kRows.map(r => {
+              const w = r.total > 0 ? Math.max(6, pctNum(r.total, maxK)) : 0;
+              const lr = r.total > 0 ? (r.l / r.total) * 100 : 0;
+              const pr = r.total > 0 ? (r.p / r.total) * 100 : 0;
+              return '<button type="button" data-val="' + esc(r.kelas) + '" ' + (r.total > 0 ? 'onclick="filterByKelas(this.dataset.val)"' : 'disabled') + ' class="text-left rounded-lg border px-3 py-2 ' + (r.total > 0 ? 'bg-slate-50/70 border-slate-200 hover:bg-sky-50/60 cursor-pointer' : 'bg-slate-50/40 border-dashed border-slate-200 opacity-55') + '">' +
+                '<div class="flex items-center justify-between text-xs"><span class="font-bold text-slate-800">' + esc(r.kelas) + '</span><span class="font-extrabold text-[#0B2241] tabular-nums">' + r.total + ' <small class="text-[10px] font-medium text-slate-500">(' + r.l + 'L·' + r.p + 'P)</small></span></div>' +
+                '<div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden mt-1.5">' + (r.total > 0 ? '<div class="h-full flex" style="width:' + w + '%"><div class="h-full bg-sky-500" style="width:' + lr + '%"></div><div class="h-full bg-rose-400" style="width:' + pr + '%"></div></div>' : '') + '</div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">' +
+          '<div class="lg:col-span-7 bg-white border-[1.5px] border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs"><h3 class="text-sm font-bold text-[#0B2241] mb-3.5">Sebaran Kategori Orang Tua / Wali</h3><div class="space-y-2.5">' +
+            catRows.map(([kat, cnt]) => '<button type="button" data-val="' + esc(kat) + '" onclick="filterByKategori(this.dataset.val)" class="w-full text-left"><div class="flex items-center justify-between text-xs mb-1"><span class="font-semibold text-slate-700 truncate pr-2">' + esc(kat) + '</span><span class="tabular-nums text-slate-600"><strong class="text-slate-900">' + cnt + '</strong> (' + pctStr(cnt, total) + ')</span></div><div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#0F766E]" style="width:' + Math.max(3, pctNum(cnt, maxCat)) + '%"></div></div></button>').join('') +
+          '</div></div>' +
+          '<div class="lg:col-span-5 space-y-4">' +
+            '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs"><h3 class="text-sm font-bold text-[#0B2241] mb-3">Asal Sekolah Sebelumnya</h3><div class="space-y-2.5">' +
+              sekRows.map(([sek, cnt]) => '<button type="button" data-val="' + esc(sek) + '" onclick="filterBySekolah(this.dataset.val)" class="w-full text-left"><div class="flex items-center justify-between text-xs mb-1"><span class="font-semibold text-slate-700 truncate pr-2">' + esc(sek) + '</span><span class="tabular-nums text-slate-600"><strong class="text-slate-900">' + cnt + '</strong> (' + pctStr(cnt, total) + ')</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width:' + Math.max(4, pctNum(cnt, maxSek)) + '%"></div></div></button>').join('') +
+            '</div></div>' +
+            '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-4 sm:p-5 shadow-xs"><h3 class="text-sm font-bold text-[#0B2241] mb-3">Kelengkapan Berkas Digital</h3><div class="space-y-2.5">' +
+              docs.map(([lbl, cnt, cls]) => '<div><div class="flex items-center justify-between text-xs mb-1"><span class="font-semibold text-slate-700">' + lbl + '</span><span class="tabular-nums text-slate-600"><strong class="text-slate-900">' + cnt + '</strong> / ' + total + ' (' + pctStr(cnt, total) + ')</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ' + cls + '" style="width:' + pctNum(cnt, total) + '%"></div></div></div>').join('') +
+            '</div></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     }
 
     function renderContent() {
@@ -421,7 +540,9 @@
         container.innerHTML = '<div class="bg-white border-[1.5px] border-slate-300 rounded-xl p-12 text-center"><p class="text-sm font-bold text-slate-800">Tidak ada data siswa yang cocok</p></div>';
         return;
       }
-      if (state.view === 'card') {
+      if (state.view === 'dashboard') {
+        container.innerHTML = renderDashboard(state.filtered);
+      } else if (state.view === 'card') {
         const cols = state.sidebarVisible ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5';
         container.innerHTML = '<div class="grid ' + cols + ' gap-4">' + state.filtered.map((s, i) => renderCard(s, i)).join('') + '</div>';
       } else {
@@ -694,10 +815,18 @@
           fillColor: [11, 34, 65],
           textColor: [255, 255, 255],
           fontStyle: 'bold',
-          fontSize: 8.5,
-          cellPadding: { top: 2.6, bottom: 2.6, left: 3.5, right: 3.5 }
+          fontSize: 8.2,
+          cellPadding: { top: 2.0, bottom: 2.0, left: 3.2, right: 3.2 }
         }
       }];
+
+      const aktaHref = safeUrl(s.Akta_Lahir), kkHref = safeUrl(s.Kartu_Keluarga), fotoHref = safeUrl(s.Foto), bioHref = safeUrl(s.Biodata);
+      const docButtons = {
+        '14': { label: aktaHref ? 'Buka Akta Lahir' : 'Belum diunggah', url: aktaHref, fill: aktaHref ? [5, 150, 105] : [203, 213, 225] },
+        '15': { label: kkHref ? 'Buka KK' : 'Belum diunggah', url: kkHref, fill: kkHref ? [5, 150, 105] : [203, 213, 225] },
+        '16': { label: fotoHref ? 'Buka Foto' : (s.Foto ? 'Terlampir' : 'Belum diunggah'), url: fotoHref, fill: (fotoHref || s.Foto) ? [11, 34, 65] : [203, 213, 225] },
+        '17': { label: bioHref ? 'Buka Biodata' : 'Belum tersedia', url: bioHref, fill: bioHref ? [15, 118, 110] : [203, 213, 225] }
+      };
 
       const rows = [
         secRow('I. INFORMASI REGISTRASI & IDENTITAS PESERTA DIDIK'),
@@ -716,61 +845,85 @@
         ['12', 'Nama Wali', s.Nama_Wali || '-'],
         ['13', 'Hubungan dengan Wali', s.Hubungan_Wali || '-'],
         secRow('III. STATUS KELENGKAPAN BERKAS & DOKUMEN PENDUKUNG'),
-        ['14', 'Akta Lahir', hasValLink(s.Akta_Lahir) ? 'Terlampir / Tersedia di Google Drive' : 'Belum diunggah'],
-        ['15', 'Kartu Keluarga (KK)', hasValLink(s.Kartu_Keluarga) ? 'Terlampir / Tersedia di Google Drive' : 'Belum diunggah'],
-        ['16', 'Pas Foto Resmi', s.Foto ? 'Terlampir / Tersedia' : 'Belum diunggah'],
-        ['17', 'Biodata (Tautan)', hasValLink(s.Biodata) ? 'Lengkap (Tautan tersedia)' : 'Belum tersedia']
+        ['14', 'Akta Lahir', ''],
+        ['15', 'Kartu Keluarga (KK)', ''],
+        ['16', 'Pas Foto Resmi', ''],
+        ['17', 'Biodata', '']
       ];
 
       doc.autoTable({
-        startY: cardY + cardH + 6,
-        margin: { left: marginX, right: marginX },
+        startY: cardY + cardH + 4.5,
+        margin: { left: marginX, right: marginX, bottom: 16 },
         tableWidth: 182,
         body: rows,
         theme: 'grid',
         styles: {
           font: 'helvetica',
-          fontSize: 8.8,
-          cellPadding: { top: 2.8, bottom: 2.8, left: 3, right: 3 },
+          fontSize: 8.3,
+          cellPadding: { top: 2.0, bottom: 2.0, left: 2.8, right: 2.8 },
           textColor: [15, 23, 42],
           lineColor: [203, 213, 225],
           lineWidth: 0.25,
           overflow: 'linebreak',
-          valign: 'middle'
+          valign: 'middle',
+          minCellHeight: 6.4
         },
         alternateRowStyles: { fillColor: [248, 250, 252] },
         columnStyles: {
           0: { cellWidth: 10, halign: 'center', fontStyle: 'bold', textColor: [71, 85, 105] },
           1: { cellWidth: 62, fontStyle: 'bold', textColor: [30, 41, 59] },
           2: { cellWidth: 110 }
+        },
+        didDrawCell: (data) => {
+          if (data.section !== 'body' || data.column.index !== 2) return;
+          const key = String((data.row.raw && data.row.raw[0]) || '');
+          const btn = docButtons[key];
+          if (!btn) return;
+          const hasAction = Boolean(btn.url);
+          const isPresent = !btn.url && key === '16' && Boolean(s.Foto);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7.1);
+          const btnH = 4.9;
+          const btnW = Math.max(26, doc.getTextWidth(btn.label) + 7);
+          const bx = data.cell.x + 2.6;
+          const by = data.cell.y + (data.cell.height - btnH) / 2;
+          doc.setFillColor(btn.fill[0], btn.fill[1], btn.fill[2]);
+          doc.roundedRect(bx, by, btnW, btnH, 1.1, 1.1, 'F');
+          doc.setTextColor((hasAction || isPresent) ? 255 : 71, (hasAction || isPresent) ? 255 : 85, (hasAction || isPresent) ? 255 : 105);
+          doc.text(btn.label, bx + btnW / 2, by + btnH / 2 + 1.0, { align: 'center' });
+          if (hasAction) doc.link(bx, by, btnW, btnH, { url: btn.url });
         }
       });
 
       const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY : 225;
-      const sigY = Math.min(finalY + 12, pageH - 54);
+      let sigY = finalY + 8;
+      if (sigY + 38 > pageH - 15) { doc.addPage(); sigY = 20; }
       const sigX = pageW - marginX - 66;
 
       doc.setFillColor(248, 250, 252); doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(marginX, sigY + 2, 92, 26, 2, 2, 'FD');
+      doc.roundedRect(marginX, sigY + 1, 92, 26, 2, 2, 'FD');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); doc.setTextColor(11, 34, 65);
-      doc.text('Catatan Administrasi:', marginX + 4, sigY + 8.5);
+      doc.text('Catatan Administrasi:', marginX + 4, sigY + 7.5);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(71, 85, 105);
-      doc.text('1. Data ini bersumber dari Database Siswa SIKL.', marginX + 4, sigY + 14);
-      doc.text('2. Mohon lapor ke Tata Usaha jika terdapat', marginX + 4, sigY + 19);
-      doc.text('   perubahan identitas atau berkas pendukung.', marginX + 4, sigY + 23);
+      doc.text('1. Data ini bersumber dari Database Siswa SIKL.', marginX + 4, sigY + 13);
+      doc.text('2. Klik tombol berwarna pada bagian III untuk', marginX + 4, sigY + 18);
+      doc.text('   membuka lampiran berkas secara langsung.', marginX + 4, sigY + 22);
 
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(15, 23, 42);
       doc.text('Kuala Lumpur, ' + todayIndo, sigX, sigY + 2);
-      doc.text('Kepala Sekolah Indonesia Kuala Lumpur,', sigX, sigY + 7.5);
+      doc.text('Kepala Sekolah Indonesia Kuala Lumpur,', sigX, sigY + 7);
       doc.setDrawColor(100, 116, 139); doc.setLineWidth(0.35);
-      doc.line(sigX, sigY + 30, sigX + 62, sigY + 30);
+      doc.line(sigX, sigY + 28, sigX + 62, sigY + 28);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2);
-      doc.text('NIP. ___________________________', sigX, sigY + 35);
+      doc.text('NIP. ___________________________', sigX, sigY + 33);
 
-      doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.25);
-      doc.line(marginX, pageH - 13, pageW - marginX, pageH - 13);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(148, 163, 184);
-      doc.text('Dicetak pada ' + todayIndo + '  ·  Sekolah Indonesia Kuala Lumpur  ·  Form F-01', pageW / 2, pageH - 8, { align: 'center' });
+      const totPg = doc.getNumberOfPages();
+      for (let pg = 1; pg <= totPg; pg++) {
+        doc.setPage(pg);
+        doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.25);
+        doc.line(marginX, pageH - 13, pageW - marginX, pageH - 13);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(148, 163, 184);
+        doc.text('Dicetak pada ' + todayIndo + '  ·  Sekolah Indonesia Kuala Lumpur  ·  Form F-01', pageW / 2, pageH - 8, { align: 'center' });
+      }
 
       openPdfPreviewModal('Pratinjau Biodata — ' + (s.Nama_Lengkap || 'Siswa'), 'biodata_' + (s.NIS || 'siswa') + '.pdf', doc);
     }
